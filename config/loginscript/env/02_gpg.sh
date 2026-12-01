@@ -36,6 +36,21 @@ else
     export SSH_AUTH_SOCK="$__gpg_sock"
   fi
 
+  # Rootless podman runs gpg as uid 0 of its user namespace, for example to
+  # decrypt a pass-driver secret. There gpg finds no /run/user/0 and falls back
+  # to the socket path in the home directory, where it would start a second
+  # agent with its own passphrase cache. A GnuPG socket redirect file at that
+  # path sends it to this session's agent instead.
+  __gpg_agent_sock="$(gpgconf --list-dirs agent-socket)"
+  __gpg_home_sock="${GNUPGHOME:-$HOME/.gnupg}/S.gpg-agent"
+  # Skipped when the agent itself listens in the home directory.
+  if [ -n "$__gpg_agent_sock" ] \
+    && [ "$__gpg_agent_sock" != "$__gpg_home_sock" ] \
+    && [ ! -S "$__gpg_home_sock" ]; then
+    printf '%%Assuan%%\nsocket=%s\n' "$__gpg_agent_sock" > "$__gpg_home_sock" 2>/dev/null
+  fi
+  unset __gpg_agent_sock __gpg_home_sock
+
   if dbus-update-activation-environment --systemd SSH_AUTH_SOCK \
     && [ -n "$__gpg_cache" ] && [ -S "$__gpg_sock" ]; then
     printf '%s\n' "$__gpg_sock" > "$__gpg_cache" 2>/dev/null
