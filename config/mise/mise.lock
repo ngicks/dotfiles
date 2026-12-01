@@ -406,7 +406,7 @@ specifiers = ["latest"]
 
 [[tools."npm:zenn-cli"]]
 version = "0.5.18"
-aube = { path = ".mise/locks/npm-zenn-cli/0.5.18", digest = "sha256:7c71d57ed26b1aa714c840ab637003a8682b1879fe86f225b7f637d4363861a1" }
+aube = { path = ".mise/locks/npm-zenn-cli/0.5.18", digest = "sha256:ec8ea9e210a539a43a0fb285f4aaea850116bec07f69941ba3b8d65eb5a646ff" }
 backend = "npm:zenn-cli"
 specifiers = ["latest"]
 
@@ -414,7 +414,7 @@ specifiers = ["latest"]
 version = "0.39.2"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:991f4f08f8832ccd804a112f834c3df3781181b963287ecbc749d1753e8617ea" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:eb92eef6d0cd10f0552fb1eed8481e2028561409b5e835bbecb1e4c1cedba1a9" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
@@ -423,7 +423,7 @@ python = "3.14"
 version = "2.5.0"
 backend = "pypi:huggingface_hub"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:5253bce68b52629489dc7221cf8dbf147b147376c51da7dc9d1975267f2febf8" }
+uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:0f9ad557c7623cc92495c95cc39578d538ce6550524c81c9365c19ce3f438103" }
 
 [tools."pypi:huggingface_hub".options]
 python = "3.14"
