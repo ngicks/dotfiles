@@ -9,73 +9,73 @@ importers:
   .:
     dependencies:
       zenn-cli:
-        specifier: 0.5.15
-        version: 0.5.15
+        specifier: 0.5.17
+        version: 0.5.17
 
 packages:
 
-  '@ai-sdk/amazon-bedrock@5.0.147':
-    resolution: {integrity: sha512-qX9NwLunHDvMazDkIbWgmTOEm3dIHZx0Vqh/L1Gr8UFEwsKp3qN3M7N49rYfDbKFhqNv07DU8JaQnrIY0B7qSw==}
+  '@ai-sdk/amazon-bedrock@5.0.151':
+    resolution: {integrity: sha512-nea+36NBKQ7hiaRFSzxmczbYd/8o+4w2mFa/sMAvATtVch3YcVeppvMmdeV/nVSnPbcfRIJw9JBUXbofwAX9kA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/anthropic@4.0.108':
-    resolution: {integrity: sha512-v31c9j/7A0Z+CTeqgi6TGEWimBAh7a/tHQQCa0z0oIZP6UyGQN7GR3RqzGOVs+pGwwkXz5uSakbEK6Rht2m5pw==}
+  '@ai-sdk/anthropic@4.0.112':
+    resolution: {integrity: sha512-BfTaxcGe0JrRVqygBtKHDeyBT4K50B3MQ7AxQx4oBO66rYae9qw7kXSVVwG/rUwm6qyq5FKrVQRe9Iwbb0fN3A==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/azure@4.0.131':
-    resolution: {integrity: sha512-egjrbjQuR6ORakqjRybLSqOG2FiDpTo2skOBhBeu/HGc3Z42JZJwfvbedRDuofsSRvANeKCKLlMlrPEHcAx+zw==}
+  '@ai-sdk/azure@4.0.134':
+    resolution: {integrity: sha512-T8arSPZaz2PNSDFU+jmN943UtZ79zYnBtrDdt7i+jf4GewKm1QK8Oou9+e+l23BZ3QwfQ1l3ph0jWGRwexOmtQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/deepseek@3.0.89':
-    resolution: {integrity: sha512-Azf3Vie1Rc1bbM930qgoE1y8REQ31LU6AP5O9p7H1q2T/5pgTjXUM132h7j8HnMtdYOKkvMXogmZ2kULyqukfQ==}
+  '@ai-sdk/deepseek@3.0.92':
+    resolution: {integrity: sha512-ovf3tuUxoj8lvWZrz9lqLMaH11F1Hy3Pl8/uO0wx3iiQzNU4IgvhBqfCTdPiBdRUFKzLfAeszQ+YivGZVpXvxA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/fireworks@3.0.98':
-    resolution: {integrity: sha512-bLifjEJWi8+Om5j0iO7TbFCMvvvoANULpU9hKnHh5AOM7+hxhkv3K6z5QlkcAoZs9T4xa0Znh9hgjlAG0ADnfw==}
+  '@ai-sdk/fireworks@3.0.101':
+    resolution: {integrity: sha512-hy8INsGGC+wFcipJ5Sz8jFv7jhOSENs4aKUGOwwkL6/HdXDNzXpBqgBvTIvBv9cy9UkXXsrD7+VDFWb96m1Yhw==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/gateway@4.0.154':
-    resolution: {integrity: sha512-7noB6L/iZ55MRey35rrcbB/J+rAeyRafhJP6G/+/CkOSHxrcdFeMEbtvdIuXTr5S+AAMMQpka+xnD4zVwn04Sw==}
+  '@ai-sdk/gateway@4.0.158':
+    resolution: {integrity: sha512-kYAY2Ogh6T5+f0Zj87nfo37F3sV4k3fimsQVShM0no2h5FMLb/7Uflvz9I9gvcYBDEHVhHB8Yr7oOyUNRVWc3g==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/google-vertex@5.0.146':
-    resolution: {integrity: sha512-swjwPtxWZOwp4zH5iLgnFVf9fyIZaFHlMjg/oJ7KyfmGvDB+gkumylifH1P21rB8T9UuSsMo02yTTWFwshBQVQ==}
+  '@ai-sdk/google-vertex@5.0.150':
+    resolution: {integrity: sha512-gxZM8VxvFWbhDY77Pc7NNoLgaZAD5Y67evytaO8nIcfc5fn8tTW1GYxQKzYND22/80bF9GsdCTKLY6sFFO2fuQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/google@4.0.126':
-    resolution: {integrity: sha512-muybSGMmcxBRK9D2YiVHUp8ftykkiHugkiVuvKoEc8taouGNRijtAYq53L2CEyVpUXV5lr5/QHKlWzQ4e09kQA==}
+  '@ai-sdk/google@4.0.129':
+    resolution: {integrity: sha512-WtbWW4Gpe6yAVXycdpA6kLNJvNodacbJCr7kpJC40OmWoIQRF62N69gyRWoo0mVjtULnfZPcasf+N+84+7URXg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/openai-compatible@3.0.94':
-    resolution: {integrity: sha512-UY2AE3/QT110AMpiBoBOBXlUJJG8NAL61y8yID6X8dPe9RjRy9QPfW9XdrifEnTOEM5MdEJP+A4Mf+NTJ93g4A==}
+  '@ai-sdk/openai-compatible@3.0.97':
+    resolution: {integrity: sha512-nWPBODOJJVZKMpwUJjYf3rpaL2sUJ2XXOcV1SXpbXH/rhZ4WLDSIkIXxt+1IrH4h4kJzE4FTdvz0w+ekHxvegQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/openai@4.0.123':
-    resolution: {integrity: sha512-6BazIkzKXr48DtdYKIBfYnyg5ecW77fkIZGJNC/wvVBx7LsELMXgvvWW2C0/kAjh+441g6osdDANpKQ4LKZxaw==}
+  '@ai-sdk/openai@4.0.126':
+    resolution: {integrity: sha512-meqsWzIAUJopCIqJUVU6RuSUnXya8TLT6xrpAaFt0NjltLSWL9CEWsyooxcFxw/eJ7Maxnc56e6miz6Q4/+QXg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/provider-utils@5.0.83':
-    resolution: {integrity: sha512-5lInsmNnh64eKi2L3fQjPy5VnV2y69lwyGnZ3vfz82Tlkgy8pWsvYueUrSJGxi8gXOM67jB9tN7LtDjjEFsNLQ==}
+  '@ai-sdk/provider-utils@5.0.86':
+    resolution: {integrity: sha512-mni1RnIiyLdXGdsZJz5Zq3XyOx4MjeO7oaWfjrNIA2984zdDv44HBNBXjh294dLZ4BV3p9yKqJrC7vBDP5elBQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -124,8 +124,8 @@ packages:
     resolution: {integrity: sha512-AKaUwpy1wPN3B/byFWuvL6v+Qk8Gm840InZJw/bA1A+ciCL3zkzBUyEgxdeghJPEe79VKLs6BvbME74MQa3YKg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/credential-providers@3.1177.0':
-    resolution: {integrity: sha512-jcWzP92Kab5CD9asI2pNymg57meUqjves8ugnY0WzSnDf6iueAO3bX6LaWjtdJ5A3h9RFnnsPPQkMeCnJR8PNQ==}
+  '@aws-sdk/credential-providers@3.1180.0':
+    resolution: {integrity: sha512-qBy0qE0KVwuHxiQePvfmCVQhgwr9TYMgKWeL2fkq/KALrq87GpFGlIQSD2tc3kP38MlV13runx7Knh7yRHG6/g==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/nested-clients@3.998.5':
@@ -205,6 +205,11 @@ packages:
   '@azure/msal-node@7.2.3':
     resolution: {integrity: sha512-eRIo5XuQAJrubo4514gEnmREKI35045LItjucOEK/YNQYj3LhEpYEbBdqjlu/wmd9Rcqp2c3GJ4ynFoEqby3sg==}
     engines: {node: '>=20'}
+
+  '@mediabunny/aac-encoder@1.66.5':
+    resolution: {integrity: sha512-yXzNzlaYFVvhssuh4c6jMq0fbTMPiWTg5+6/Q1FkJ2H9ds7yXqM2597vFKb0YJh2jsQhTRFdpJp5L28Gxd3bHg==}
+    peerDependencies:
+      mediabunny: ^1.0.0
 
   '@openrouter/ai-sdk-provider@3.1.0':
     resolution: {integrity: sha512-BQy1TA9fKrh47s9ivsO6FY5QimN7GUF0i8Qon3pkxQclEgShso0dClpcWn8OIyPLEZZPFaFKgI8TW4S/O0p0Dw==}
@@ -330,6 +335,12 @@ packages:
   '@textlint/types@15.8.0':
     resolution: {integrity: sha512-Anhc6y5736YIsvqae0U6k0YmB2M/QVHkEeOv2aydAn/WIkdI69dCOiDbe3/+RagS3qstFTSFWJzNRA2lUjv19w==}
 
+  '@types/dom-mediacapture-transform@0.1.12':
+    resolution: {integrity: sha512-d7/QsLRwF864A5mgIM/YrfiglHoYn7zgCcAoJgW404r+2DwnNr7EBbLnCWpmOMgH8y0te73L1AV6H1bmauaWFw==}
+
+  '@types/dom-webcodecs@0.1.13':
+    resolution: {integrity: sha512-O5hkiFIcjjszPIYyUSyvScyvrBoV3NOEEZx/pMlsu44TKzWNkLVBBxnxJz42in5n3QIolYOcBYFCPZZ0h8SkwQ==}
+
   '@types/hast@3.0.5':
     resolution: {integrity: sha512-rp/ezSWaD1m44dPKICGhiskI13nVr7qTloFwDa/IYkhhf5nzwP+zIQcIJh3WIFSBOy/H1PzB40jPjMDksN4F+g==}
 
@@ -361,8 +372,8 @@ packages:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
     engines: {node: '>= 14'}
 
-  ai@7.0.181:
-    resolution: {integrity: sha512-b38KYt7tb/dZkujHZTlLWmhohj2bVbWsZQwAJ8Lt6O2hC8saFfIUEFl1U3RwS8tbQ3cL9nAUpeJiiwhsHuBT3w==}
+  ai@7.0.185:
+    resolution: {integrity: sha512-+35KFsrSboiWoPrq5q9hhiLiI/E11H0u2eLzI+R7SoNiI/Q93VDQMedNmFzvasmtN5ash7zHRU5d30qp1R9hxQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -794,9 +805,9 @@ packages:
     resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
     engines: {node: '>=0.10.0'}
 
-  image-size@2.1.0:
-    resolution: {integrity: sha512-6Dbisa46RsgeAh3TMSFL2i8+uIFG+/LRmz6Q2oscSJJvXo1sOw3EgNO4M8jPl1P+gR1atJLDPrpclX4IHz63sA==}
-    engines: {node: '>=18'}
+  image-size@2.2.0:
+    resolution: {integrity: sha512-93QTtmEv0UD26RTJfmxQvWzhlauWO1TizNPjCumqzlACXYmI7TlwRWWT2+M4at7kZwnj+WkMOW9XKI76eX0dWw==}
+    engines: {node: '>=22'}
     hasBin: true
 
   inherits@2.0.4:
@@ -954,6 +965,9 @@ packages:
     resolution: {integrity: sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ==}
     engines: {node: '>= 0.8'}
 
+  mediabunny@1.66.5:
+    resolution: {integrity: sha512-g2H+TdA0cKszM4ZKae9JszxWKLUpmte1Je/F9TY5Et0uO9a6k82V7HGrI3X9RT6ILFOK3Vi2nB9SjifWn5yyPw==}
+
   merge-descriptors@2.0.0:
     resolution: {integrity: sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g==}
     engines: {node: '>=18'}
@@ -1062,8 +1076,8 @@ packages:
     resolution: {integrity: sha512-Nc3IT5yHzflTfbjgqWcCPpo7DaKy4FnpB0l/zCAW0Tc7jxAiuqSxHasntB3D7887LSrA93kDJ9IXovxJYxyLCA==}
     engines: {node: '>=4'}
 
-  postcss@8.5.33:
-    resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
+  postcss@8.5.34:
+    resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
 
   powershell-utils@0.2.1:
@@ -1175,8 +1189,8 @@ packages:
     resolution: {integrity: sha512-aBY19bn/XA+hKOKX0qL7Z0UfdBsbQvc9hn993U8ALUjzxCvDcuZqLoRXjGJrUARWAlwMnsRVD9sw2AFNOYvalA==}
     engines: {node: '>=22'}
 
-  source-map-js@1.2.4:
-    resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
 
   space-separated-tokens@2.0.2:
@@ -1330,8 +1344,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -1350,13 +1364,13 @@ packages:
     resolution: {integrity: sha512-GCPAHLvrIH13+c0SuacwvRYj2SxJXQ4kaVTT5xgL3kPrz56XxkF21IGhjSE1+W0aw7gpBWRGXLCPnPby6lSpmQ==}
     engines: {node: '>=12'}
 
-  zenn-cli@0.5.15:
-    resolution: {integrity: sha512-cSNtFx/b9o2gEh9QxGT3m+qKLd431tzPvio3/IsIRMis6Y0OhkKo2xFIizZjZ7qxpSOuxNGoEuqdFdgO8BJcFQ==}
+  zenn-cli@0.5.17:
+    resolution: {integrity: sha512-5VU3mAqXkZfuSnRc6Ze90mJHJLOrLtWS8uxFV3RF3NWPcjB5QfAQqtG9z7gfhp0KDXXM7VdbgyhEqPzn+v9oCQ==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
-  zenn-markdown-html@0.5.15:
-    resolution: {integrity: sha512-2k1SMYdUtrMJhkPeYezSUtqNjcmsEFJUKCwwzM85ohUWpvbCnkxNrp2Wa/wAh+BmsIK+SUdKwGAoq5zFmFvxmg==}
+  zenn-markdown-html@0.5.17:
+    resolution: {integrity: sha512-HSQ09hNAunY5lq3+HqLt8oYy04fieb5bj1Ia20sP/uRSgXzSsMKFmrAKBR8LawB9TLLzdokI482kVI3hBTw0+w==}
     engines: {node: '>=22.12.0'}
 
   zod@4.6.7:
@@ -1367,82 +1381,82 @@ packages:
 
 snapshots:
 
-  '@ai-sdk/amazon-bedrock@5.0.147(zod@4.6.7)':
+  '@ai-sdk/amazon-bedrock@5.0.151(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/anthropic': 4.0.108(zod@4.6.7)
-      '@ai-sdk/openai': 4.0.123(zod@4.6.7)
+      '@ai-sdk/anthropic': 4.0.112(zod@4.6.7)
+      '@ai-sdk/openai': 4.0.126(zod@4.6.7)
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       '@smithy/eventstream-codec': 4.5.2
       '@smithy/util-utf8': 4.5.2
       aws4fetch: 1.0.20
       zod: 4.6.7
 
-  '@ai-sdk/anthropic@4.0.108(zod@4.6.7)':
+  '@ai-sdk/anthropic@4.0.112(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/azure@4.0.131(zod@4.6.7)':
+  '@ai-sdk/azure@4.0.134(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/deepseek': 3.0.89(zod@4.6.7)
-      '@ai-sdk/openai': 4.0.123(zod@4.6.7)
+      '@ai-sdk/deepseek': 3.0.92(zod@4.6.7)
+      '@ai-sdk/openai': 4.0.126(zod@4.6.7)
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/deepseek@3.0.89(zod@4.6.7)':
+  '@ai-sdk/deepseek@3.0.92(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/fireworks@3.0.98(zod@4.6.7)':
+  '@ai-sdk/fireworks@3.0.101(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/openai-compatible': 3.0.94(zod@4.6.7)
+      '@ai-sdk/openai-compatible': 3.0.97(zod@4.6.7)
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/gateway@4.0.154(zod@4.6.7)':
+  '@ai-sdk/gateway@4.0.158(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       '@vercel/oidc': 3.2.0
       zod: 4.6.7
 
-  '@ai-sdk/google-vertex@5.0.146(zod@4.6.7)':
+  '@ai-sdk/google-vertex@5.0.150(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/anthropic': 4.0.108(zod@4.6.7)
-      '@ai-sdk/google': 4.0.126(zod@4.6.7)
-      '@ai-sdk/openai-compatible': 3.0.94(zod@4.6.7)
+      '@ai-sdk/anthropic': 4.0.112(zod@4.6.7)
+      '@ai-sdk/google': 4.0.129(zod@4.6.7)
+      '@ai-sdk/openai-compatible': 3.0.97(zod@4.6.7)
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       google-auth-library: 11.3.4
       zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
 
-  '@ai-sdk/google@4.0.126(zod@4.6.7)':
+  '@ai-sdk/google@4.0.129(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/openai-compatible@3.0.94(zod@4.6.7)':
+  '@ai-sdk/openai-compatible@3.0.97(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/openai@4.0.123(zod@4.6.7)':
+  '@ai-sdk/openai@4.0.126(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/provider-utils@5.0.83(zod@4.6.7)':
+  '@ai-sdk/provider-utils@5.0.86(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
       '@standard-schema/spec': 1.1.0
@@ -1557,7 +1571,7 @@ snapshots:
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 
-  '@aws-sdk/credential-providers@3.1177.0':
+  '@aws-sdk/credential-providers@3.1180.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/credential-provider-cognito-identity': 3.972.85
@@ -1706,9 +1720,13 @@ snapshots:
       '@azure/msal-common': 16.17.0
       jsonwebtoken: 9.0.3
 
-  '@openrouter/ai-sdk-provider@3.1.0(ai@7.0.181(zod@4.6.7))(zod@4.6.7)':
+  '@mediabunny/aac-encoder@1.66.5(mediabunny@1.66.5)':
     dependencies:
-      ai: 7.0.181(zod@4.6.7)
+      mediabunny: 1.66.5
+
+  '@openrouter/ai-sdk-provider@3.1.0(ai@7.0.185(zod@4.6.7))(zod@4.6.7)':
+    dependencies:
+      ai: 7.0.185(zod@4.6.7)
       zod: 4.6.7
 
   '@secretlint/config-loader@13.1.0':
@@ -1885,6 +1903,12 @@ snapshots:
     dependencies:
       '@textlint/ast-node-types': 15.8.0
 
+  '@types/dom-mediacapture-transform@0.1.12':
+    dependencies:
+      '@types/dom-webcodecs': 0.1.13
+
+  '@types/dom-webcodecs@0.1.13': {}
+
   '@types/hast@3.0.5':
     dependencies:
       '@types/unist': 3.0.3
@@ -1916,11 +1940,11 @@ snapshots:
 
   agent-base@7.1.4: {}
 
-  ai@7.0.181(zod@4.6.7):
+  ai@7.0.185(zod@4.6.7):
     dependencies:
-      '@ai-sdk/gateway': 4.0.154(zod@4.6.7)
+      '@ai-sdk/gateway': 4.0.158(zod@4.6.7)
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
   ajv@8.20.0:
@@ -2402,7 +2426,7 @@ snapshots:
     dependencies:
       safer-buffer: 2.1.2
 
-  image-size@2.1.0: {}
+  image-size@2.2.0: {}
 
   inherits@2.0.4: {}
 
@@ -2551,6 +2575,11 @@ snapshots:
 
   media-typer@1.1.1: {}
 
+  mediabunny@1.66.5:
+    dependencies:
+      '@types/dom-mediacapture-transform': 0.1.12
+      '@types/dom-webcodecs': 0.1.13
+
   merge-descriptors@2.0.0: {}
 
   micromark-util-character@2.1.1:
@@ -2652,11 +2681,11 @@ snapshots:
 
   pluralize@8.0.0: {}
 
-  postcss@8.5.33:
+  postcss@8.5.34:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
 
   powershell-utils@0.2.1: {}
 
@@ -2729,7 +2758,7 @@ snapshots:
       is-plain-object: 5.1.0
       launder: 1.7.2
       parse-srcset: 1.0.2
-      postcss: 8.5.33
+      postcss: 8.5.34
 
   semver@7.8.6: {}
 
@@ -2810,7 +2839,7 @@ snapshots:
       ansi-styles: 6.2.3
       is-fullwidth-code-point: 5.1.0
 
-  source-map-js@1.2.4: {}
+  source-map-js@1.3.0: {}
 
   space-separated-tokens@2.0.2: {}
 
@@ -2959,7 +2988,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.0: {}
+  ws@8.23.1: {}
 
   wsl-utils@1.0.1:
     dependencies:
@@ -2968,20 +2997,21 @@ snapshots:
 
   xdg-basedir@5.1.0: {}
 
-  zenn-cli@0.5.15:
+  zenn-cli@0.5.17:
     dependencies:
-      '@ai-sdk/amazon-bedrock': 5.0.147(zod@4.6.7)
-      '@ai-sdk/anthropic': 4.0.108(zod@4.6.7)
-      '@ai-sdk/azure': 4.0.131(zod@4.6.7)
-      '@ai-sdk/fireworks': 3.0.98(zod@4.6.7)
-      '@ai-sdk/google-vertex': 5.0.146(zod@4.6.7)
-      '@ai-sdk/openai': 4.0.123(zod@4.6.7)
-      '@aws-sdk/credential-providers': 3.1177.0
+      '@ai-sdk/amazon-bedrock': 5.0.151(zod@4.6.7)
+      '@ai-sdk/anthropic': 4.0.112(zod@4.6.7)
+      '@ai-sdk/azure': 4.0.134(zod@4.6.7)
+      '@ai-sdk/fireworks': 3.0.101(zod@4.6.7)
+      '@ai-sdk/google-vertex': 5.0.150(zod@4.6.7)
+      '@ai-sdk/openai': 4.0.126(zod@4.6.7)
+      '@aws-sdk/credential-providers': 3.1180.0
       '@azure/identity': 4.14.1
-      '@openrouter/ai-sdk-provider': 3.1.0(ai@7.0.181(zod@4.6.7))(zod@4.6.7)
+      '@mediabunny/aac-encoder': 1.66.5(mediabunny@1.66.5)
+      '@openrouter/ai-sdk-provider': 3.1.0(ai@7.0.185(zod@4.6.7))(zod@4.6.7)
       '@secretlint/node': 13.1.0
       '@secretlint/secretlint-rule-preset-recommend': 13.1.0
-      ai: 7.0.181(zod@4.6.7)
+      ai: 7.0.185(zod@4.6.7)
       arg: 5.0.2
       boxen: 9.0.0
       cheerio: 1.2.0
@@ -2990,13 +3020,14 @@ snapshots:
       configstore: 8.0.0
       express: 5.3.0
       fs-extra: 11.4.1
-      image-size: 2.1.0
+      image-size: 2.2.0
       js-yaml: 5.5.0
+      mediabunny: 1.66.5
       node-fetch: 3.3.2
       open: 11.0.4
       package-manager-detector: 1.9.0
-      ws: 8.23.0
-      zenn-markdown-html: 0.5.15
+      ws: 8.23.1
+      zenn-markdown-html: 0.5.17
       zod: 4.6.7
     transitivePeerDependencies:
       - '@types/markdown-it'
@@ -3004,7 +3035,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  zenn-markdown-html@0.5.15:
+  zenn-markdown-html@0.5.17:
     dependencies:
       cheerio: 1.2.0
       markdown-it: 15.0.3

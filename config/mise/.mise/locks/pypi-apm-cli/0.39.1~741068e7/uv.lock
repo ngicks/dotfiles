@@ -3,7 +3,7 @@ revision = 5
 requires-python = "==3.14.*"
 
 [options]
-exclude-newer = "2026-11-25T13:19:09.692653231Z"
+exclude-newer = "2026-11-30T00:54:04.543249767Z"
 
 [[package]]
 name = "aiohappyeyeballs"
@@ -109,7 +109,7 @@ wheels = [
 
 [[package]]
 name = "apm-cli"
-version = "0.39.0"
+version = "0.39.1"
 source = { registry = "https://pypi.org/simple/" }
 dependencies = [
     { name = "click" },
@@ -130,9 +130,9 @@ dependencies = [
     { name = "watchdog" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/90/4f/d5b12765837bf43044610bcb7fc02f7617d316ab94937639d1b72addec08/apm_cli-0.39.0.tar.gz", hash = "sha256:c5b343d63a7294105e8e4735f58e87a3e04a89c358ed884abc7c84b65394869a", size = 2875919, upload-time = "2026-11-25T12:56:45.024Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fb/60/3121ddecf7c5c5a74799bad82c670c1dcb23fae528fe94ae86209b1ca43a/apm_cli-0.39.1.tar.gz", hash = "sha256:b569fea62e19504a8d5fd4983f765241eacebd4d7f64465c105b755450b67b96", size = 2880767, upload-time = "2026-11-26T16:41:59.542Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/be/9a/040905ef2c9eb6a3d6a6b2ff191533532d10cdd2c0c0895b710ed1729f8a/apm_cli-0.39.0-py3-none-any.whl", hash = "sha256:ad806bbab20b52d06adf0479cb4d3fb33368ed6e2af490788ea2b207464c2592", size = 3247047, upload-time = "2026-11-25T12:56:43.329Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/68/2c86228fd2a30be0b8f8031bd84524edf463299632e6e450ba645bf75467/apm_cli-0.39.1-py3-none-any.whl", hash = "sha256:af1636869ee0217129549f16d8ac9e645c77af5a6d4fbfc9dbd08e47bdefd0da", size = 3252236, upload-time = "2026-11-26T16:41:57.649Z" },
 ]
 
 [[package]]
@@ -283,11 +283,11 @@ wheels = [
 
 [[package]]
 name = "filelock"
-version = "4.3.1"
+version = "4.3.2"
 source = { registry = "https://pypi.org/simple/" }
-sdist = { url = "https://files.pythonhosted.org/packages/e6/86/a5b9ec254b90efb180e390e31a4fa50a93b714d6e4174fa9a4ee25607159/filelock-4.3.1.tar.gz", hash = "sha256:4c5ee627c401f1863ac6a0de9a14a28d3bb5f8c730b45e2fd6e5dbc79cf34b9e", size = 742330, upload-time = "2026-11-23T18:01:13.656Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b2/de/99f4266dc2b97503fe35af46d4bf54ea4d434bc322992103145c9de7da95/filelock-4.3.2.tar.gz", hash = "sha256:4f0a21c70447782453c06bb20a9863ee385ead1abaef22049af79289496851b3", size = 744182, upload-time = "2026-11-27T22:58:32.45Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/7b/678c8fbd372ff96375ac0bbdd20b78f20ef8ba6ca5966c49548fa5886557/filelock-4.3.1-py3-none-any.whl", hash = "sha256:79e43df8e9fe509cd83a3899a7c186c8077cbbe4d200a1ed3705c2f3bb6bc487", size = 244559, upload-time = "2026-11-23T18:01:12.261Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/4f/6429bb372197194e65bb33885cd112c7008c2b9cf7496285874aa274e506/filelock-4.3.2-py3-none-any.whl", hash = "sha256:02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b", size = 244905, upload-time = "2026-11-27T22:58:31.01Z" },
 ]
 
 [[package]]
@@ -526,7 +526,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "apm-cli", specifier = "==0.39.0" }]
+requires-dist = [{ name = "apm-cli", specifier = "==0.39.1" }]
 
 [[package]]
 name = "multidict"
@@ -582,7 +582,7 @@ wheels = [
 
 [[package]]
 name = "openai"
-version = "3.59.0"
+version = "3.60.0"
 source = { registry = "https://pypi.org/simple/" }
 dependencies = [
     { name = "anyio" },
@@ -592,9 +592,9 @@ dependencies = [
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7d/ca/d9d1549c71723eb8fd2af7173b1c22ed065d10107b1b6438453a1b3f2ae2/openai-3.59.0.tar.gz", hash = "sha256:e4e57d5c28bed6efe6483c9f61ba59be13fa16edde4b771cdaf5c7ca70bc9ff1", size = 2429198, upload-time = "2026-11-24T19:19:44.198Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/25/e8930142b7d668fac78b1d7bd278f7142ea32c233ef762f9aebef0c07ea6/openai-3.60.0.tar.gz", hash = "sha256:077657587f7d2d55b943a135c3e183f87cf7dc66644caa3c0bbc2bde1fe65de9", size = 2430829, upload-time = "2026-11-26T07:10:37.418Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/76/05/a7afe3729b624e2a19215463c73778208a916e57eb7d33e0fb885bba8160/openai-3.59.0-py3-none-any.whl", hash = "sha256:e613537ac5f082c58f652a536ed4215b19a29d360c4348cca86f0e563f7a0b1f", size = 2454193, upload-time = "2026-11-24T19:19:42.189Z" },
+    { url = "https://files.pythonhosted.org/packages/33/c3/8190c2a9bc1776056b6d08b7d8d1782ad843ca3dc049b52de0f2053b546d/openai-3.60.0-py3-none-any.whl", hash = "sha256:476e79f256a4ce74848b7abae9f074352a69dca6e7e8987d565ee883a3b7e496", size = 2455657, upload-time = "2026-11-26T07:10:35.78Z" },
 ]
 
 [[package]]
@@ -890,7 +890,7 @@ wheels = [
 
 [[package]]
 name = "sqlite-utils"
-version = "4.2.1"
+version = "4.2.2"
 source = { registry = "https://pypi.org/simple/" }
 dependencies = [
     { name = "click" },
@@ -901,9 +901,9 @@ dependencies = [
     { name = "sqlite-fts4" },
     { name = "tabulate" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7e/6b/4a7b3d20c92e6c7acedc96ef620df8e1ea8f94a26a41ab788c1c08055815/sqlite_utils-4.2.1.tar.gz", hash = "sha256:76114b6a5414714e6c70e5fa5c4781b301b590f6951b5da39c8cc60c21382ba1", size = 311722, upload-time = "2026-08-13T23:59:17.848Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ca/02/e627be6718f4fe6afc16c803d76efd2cddee47d8a929ca6ba244d8f98427/sqlite_utils-4.2.2.tar.gz", hash = "sha256:5c54dc4d77260b44e8d0ccf4461c321c40ca1451dd6b6a63398ed058722aff13", size = 322772, upload-time = "2026-11-29T22:30:48.27Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/d0/a20b9ea8686ea14f171582f3ce9f9b40b8fbb858fea744896191c09f2c2f/sqlite_utils-4.2.1-py3-none-any.whl", hash = "sha256:7fbaee670713b25eceba05779b844f0895efaf680d9a226fa5ba7dfe165721c5", size = 99482, upload-time = "2026-08-13T23:59:16.796Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/59/ce540c9709911e7e120419ceea3a39c79449be620ac3902dfae4a7fd9cc7/sqlite_utils-4.2.2-py3-none-any.whl", hash = "sha256:e92aa6c2bcefa1877cbd56e8da6fe3924ca5b45954f98e7d738c49d19325fa0d", size = 101598, upload-time = "2026-11-29T22:30:46.98Z" },
 ]
 
 [[package]]

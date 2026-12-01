@@ -219,7 +219,7 @@ url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/708951
 provenance = "github-attestations"
 
 [[tools."github:microsoft/waza"]]
-version = "0.42.0"
+version = "0.42.1"
 backend = "github:microsoft/waza"
 specifiers = ["latest"]
 
@@ -227,46 +227,10 @@ specifiers = ["latest"]
 matching_regex = "^waza-(linux|darwin|windows)-"
 version_prefix = "v"
 
-[tools."github:microsoft/waza"."platforms.linux-arm64"]
-checksum = "sha256:c799144b16d1dbebb3cd065501a320517a229bf90f23a92cde19633448666647"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.0/waza-linux-arm64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/777879828"
-provenance = "github-attestations"
-
-[tools."github:microsoft/waza"."platforms.linux-arm64-musl"]
-checksum = "sha256:c799144b16d1dbebb3cd065501a320517a229bf90f23a92cde19633448666647"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.0/waza-linux-arm64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/777879828"
-provenance = "github-attestations"
-
 [tools."github:microsoft/waza"."platforms.linux-x64"]
-checksum = "sha256:9865ce51080d005e34db343bda2d63280de864a30f9a95d6c986bf026935b40f"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.0/waza-linux-amd64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/777879788"
-provenance = "github-attestations"
-
-[tools."github:microsoft/waza"."platforms.linux-x64-musl"]
-checksum = "sha256:9865ce51080d005e34db343bda2d63280de864a30f9a95d6c986bf026935b40f"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.0/waza-linux-amd64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/777879788"
-provenance = "github-attestations"
-
-[tools."github:microsoft/waza"."platforms.macos-arm64"]
-checksum = "sha256:4bf97aff186753b945ac16f7101ae22be791e5b4cd040dad69a3b88211c1cfe9"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.0/waza-darwin-arm64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/777879739"
-provenance = "github-attestations"
-
-[tools."github:microsoft/waza"."platforms.macos-x64"]
-checksum = "sha256:716d6653b4d62c69cc7f5a4b272a381cd6ec7476a56fafde8dfad6d74592e66a"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.0/waza-darwin-amd64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/777879706"
-provenance = "github-attestations"
-
-[tools."github:microsoft/waza"."platforms.windows-x64"]
-checksum = "sha256:33bba90738e82fd7bfdc707ee8cfbf1f078b861c4d9488f8e972a6f4de4d9844"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.0/waza-windows-amd64.exe"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/777879975"
+checksum = "sha256:c81a56a81694687a90c92e8d4f1f3418109bf07dd1ddb9e796a0b8988d18ac68"
+url = "https://github.com/microsoft/waza/releases/download/v0.42.1/waza-linux-amd64"
+url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/810836333"
 provenance = "github-attestations"
 
 [[tools."go:github.com/chrishrb/go-grip"]]
@@ -376,54 +340,54 @@ specifiers = ["0.0.3"]
 
 [[tools."npm:@informalsystems/quint-language-server"]]
 version = "0.21.0"
-aube = { path = ".mise/locks/npm-informalsystems-quint-language-server/0.21.0", digest = "sha256:d8b322ec26b620459d85466c491c466cfd066b4833f76d0198024ed20d2125bf" }
+aube = { path = ".mise/locks/npm-informalsystems-quint-language-server/0.21.0", digest = "sha256:962b12c2086fdc14593de0894d461cc85c009292f7670e04e245dc0af508290c" }
 backend = "npm:@informalsystems/quint-language-server"
 specifiers = ["latest"]
 
 [[tools."npm:@marp-team/marp-cli"]]
 version = "4.5.1"
-aube = { path = ".mise/locks/npm-marp-team-marp-cli/4.5.1", digest = "sha256:1f62d571c4a0c66ad99b79a38cd0c4113c376bc3483f94f3b25d19ff342638a0" }
+aube = { path = ".mise/locks/npm-marp-team-marp-cli/4.5.1", digest = "sha256:c3466d21ddc229926abe22ee776755a904cd6232f272d4cb33749f9558ea9c7d" }
 backend = "npm:@marp-team/marp-cli"
 specifiers = ["latest"]
 
 [[tools."npm:@mermaid-lint/cli"]]
 version = "0.53.1"
-aube = { path = ".mise/locks/npm-mermaid-lint-cli/0.53.1", digest = "sha256:3f58780318bb7db8c94f926bfc277619710cdbf145753f1acfee482a3437327d" }
+aube = { path = ".mise/locks/npm-mermaid-lint-cli/0.53.1", digest = "sha256:dcf59337b9c160fdc3ebd37c77c8fa9aa07de5e54751c5528967c16406d66e89" }
 backend = "npm:@mermaid-lint/cli"
 specifiers = ["latest"]
 
 [[tools."npm:@slidev/cli"]]
-version = "53.1.0"
-aube = { path = ".mise/locks/npm-slidev-cli/53.1.0", digest = "sha256:75ad67abd8040b1b063df4982574e0c4076330c042b3bb9419b6efac9d67e58c" }
+version = "53.2.1"
+aube = { path = ".mise/locks/npm-slidev-cli/53.2.1", digest = "sha256:7ec9f9de344c62eabb5332731e8499622004556869a124e764bd0291e640d5d1" }
 backend = "npm:@slidev/cli"
 specifiers = ["latest"]
 
 [[tools."npm:difit"]]
 version = "5.0.12"
-aube = { path = ".mise/locks/npm-difit/5.0.12", digest = "sha256:c8ea81dd0eee67ae36341b6778475635d6122995aa140b160675d0b79f7926be" }
+aube = { path = ".mise/locks/npm-difit/5.0.12", digest = "sha256:9480907dc751e4eff3c0d2ac5b9b3610bce40e0a1d48d7de9f7858a180f40385" }
 backend = "npm:difit"
 specifiers = ["latest"]
 
 [[tools."npm:zenn-cli"]]
-version = "0.5.15"
-aube = { path = ".mise/locks/npm-zenn-cli/0.5.15", digest = "sha256:85314b2413836a5634875e91d34307325a5229118562eff6a9b03de430c62cff" }
+version = "0.5.18"
+aube = { path = ".mise/locks/npm-zenn-cli/0.5.18", digest = "sha256:5530a8b2ea3ef5c0fc57ca5005c9304b38d95a26b40262a9e46876f2e7d57e84" }
 backend = "npm:zenn-cli"
 specifiers = ["latest"]
 
 [[tools."pypi:apm-cli"]]
-version = "0.39.0"
+version = "0.39.1"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.0~741068e7", digest = "sha256:8f253aeb0df799297fd1cedb5bc9b71cce495388eff719bc81506ffb613dbda2" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.39.1~741068e7", digest = "sha256:d3ac41c0f811d91afa6873916bffacd4b9283ac2290d6fac34872afd85944027" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
 
 [[tools."pypi:huggingface_hub"]]
-version = "2.4.0"
+version = "2.5.0"
 backend = "pypi:huggingface_hub"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-huggingface-hub/2.4.0~2b5d816f", digest = "sha256:4d27df6bad07ca7f4b2fa01c2bbccee71d71d76eaf7135fc3b6884b6cd173a17" }
+uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:002518b527df85537a187ad7d095a2d23e96c041cac9aba99be4fab4d78ec70a" }
 
 [tools."pypi:huggingface_hub".options]
 python = "3.14"
