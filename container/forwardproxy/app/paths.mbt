@@ -1,6 +1,9 @@
 ///|
-/// Where podman mounts the `forwardproxy-parent` secret.
-let secret_path : String = "/run/secrets/forwardproxy-parent"
+/// Variable that `Secret=forwardproxy-parent,type=env` fills with the parent
+/// URL. A mounted secret would be copied to persistent disk even with
+/// `--transient-store`, while the env value only reaches the OCI bundle under
+/// the runroot.
+let secret_env : String = "FORWARDPROXY_PARENT_URL"
 
 ///|
 /// The unit's tmpfs for everything derived from the secret.

@@ -25,13 +25,16 @@ Image=localhost/forwardproxy:1.0.0
 Network=forwardproxy.network:ip=10.213.28.2
 Network=forwardproxy-egress.network
 PublishPort=127.0.0.1:21328:21328
-# podman copies the decrypted secret into the container's directory. With the
-# transient store that directory is under the runroot, a tmpfs, so the copy
-# does not survive a reboot or a power loss. Other podman commands see this
-# container only with --transient-store.
+# The transient store puts the container's run directory, with the OCI bundle
+# config.json, and its database entry under the runroot, a tmpfs. Other podman
+# commands see this container only with --transient-store.
 GlobalArgs=--transient-store
-# Mounted at /run/secrets/forwardproxy-parent.
-Secret=forwardproxy-parent,type=mount,mode=0400
+# type=env, not type=mount: podman writes the env value only into config.json
+# in the run directory. A mounted secret is copied to userdata/secrets/ in the
+# container's static directory, which stays under the graphroot on persistent
+# disk even with --transient-store. `forwardproxy run` removes the variable
+# from its environment before it starts any child.
+Secret=forwardproxy-parent,type=env,target=FORWARDPROXY_PARENT_URL
 Tmpfs=/run/forwardproxy:rw,noexec,nosuid,nodev,mode=0700,size=16m
 AddCapability=NET_ADMIN
 # systemd expands ${SSL_CERT_FILE} from the user manager environment.

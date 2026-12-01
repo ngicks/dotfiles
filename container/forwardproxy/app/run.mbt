@@ -37,13 +37,16 @@ pub async fn run() -> Unit {
 }
 
 ///|
-async fn load_settings() -> @settings.Settings {
-  let url = @fs.read_file(secret_path).text() catch {
-    err =>
-      raise RunError(
-        "cannot read the parent URL secret at \{secret_path}: \{error_message(err)}",
-      )
+fn load_settings() -> @settings.Settings raise {
+  guard @env.get_env_var(secret_env) is Some(url) && url != "" else {
+    raise InvalidConfig(
+      "\{secret_env} is empty; pass the secret with Secret=forwardproxy-parent,type=env,target=\{secret_env}",
+    )
   }
+  // ktutil, kinit, openssl, nft and squid inherit this environment. Only the
+  // kernel's copy of the initial environment keeps the URL, in
+  // /proc/self/environ, until exec replaces this process with squid.
+  @env.unset_env_var(secret_env)
   // Both error types describe the secret or the drop-in, never the network,
   // so a retry cannot succeed.
   let parent = @parent.parse(url) catch { err => raise InvalidConfig("\{err}") }

@@ -10,4 +10,11 @@
 NetworkName=forwardproxy
 Subnet=10.213.28.0/24
 Gateway=10.213.28.1
+# Consumers get addresses from the upper half only. podman's IPAM hands out
+# addresses in turn and wraps around, so without this range a consumer started
+# while the proxy is down could take 10.213.28.2 and block the proxy's start.
+# podman only applies this when it creates the network: an existing network
+# needs `podman network rm forwardproxy` and a restart of
+# forwardproxy-network.service.
+IPRange=10.213.28.128/25
 Options=no_default_route=true

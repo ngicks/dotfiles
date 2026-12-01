@@ -84,12 +84,12 @@ Consumers therefore mount the host CA bundle at `/etc/ssl/certs/ca-certificates.
 | Item | Value |
 | --- | --- |
 | Image | `localhost/forwardproxy:<tag>`; the file `tag` holds the version |
-| Secret | podman secret `forwardproxy-parent` (pass driver), content `http://user:password@host:port`; the unit mounts it with `Secret=` at `/run/secrets/forwardproxy-parent` |
+| Secret | podman secret `forwardproxy-parent` (pass driver), content `http://user:password@host:port`; the unit passes it with `Secret=…,type=env` as `FORWARDPROXY_PARENT_URL` |
 | `FORWARDPROXY_REALM` | Kerberos realm, equal to the AD domain. Required unless the URL user is `user%40REALM`. The value is upper-cased. |
 | `FORWARDPROXY_KDC` | Optional `host[:port]` of a KDC. Kerberos otherwise discovers KDCs through DNS SRV records. |
 | Ports | 21328 explicit proxy; 21329 intercepted HTTP; 21330 intercepted HTTPS |
-| Networks | `forwardproxy` (10.213.28.0/24, gateway 10.213.28.1, no default route, squid at 10.213.28.2); `forwardproxy-egress` for squid's own default route |
-| State | tmpfs at `/run/forwardproxy` (mode 0700) |
+| Networks | `forwardproxy` (10.213.28.0/24, gateway 10.213.28.1, no default route, squid at 10.213.28.2, consumers from 10.213.28.128/25); `forwardproxy-egress` for squid's own default route |
+| State | tmpfs at `/run/forwardproxy` (mode 0700); the container itself lives in podman's transient store |
 
 The units live in `config/quadlet/forwardproxy.container`, `config/quadlet/forwardproxy.network` and `config/quadlet/forwardproxy-egress.network`.
 
@@ -112,20 +112,24 @@ It exits 1 on any other error.
 - The log driver hands the container pipes.
   The unit uses `k8s-file` with `max-size=10mb`, because the podman of `podman-static-dist` has no journald driver.
   The log file is `$XDG_RUNTIME_DIR/forwardproxy.log`, so it survives the removal of a container whose start failed.
-  `podman logs forwardproxy` or `just logs` shows the log.
+  `just logs` shows the log.
 - The container sits on the network `forwardproxy` at 10.213.28.2 and on the network `forwardproxy-egress`.
 - `PublishPort=127.0.0.1:21328:21328` serves host tools and `just test-explicit`.
 - `RestartPreventExitStatus=3 4` keeps systemd from retrying rejected credentials and unusable settings.
   Every retry would count as another failed logon toward the domain account lockout.
-- `Secret=forwardproxy-parent,type=mount` puts the parent URL at `/run/secrets/forwardproxy-parent`.
+- `GlobalArgs=--transient-store` keeps the container's run directory and its database entry under the runroot tmpfs.
+- `Secret=forwardproxy-parent,type=env,target=FORWARDPROXY_PARENT_URL` passes the parent URL.
+  `type=mount` would put a copy on persistent disk, as the next section explains.
 
 ## How the credentials flow
 
 1. podman creates the container after `ConditionPathExists=` has found the drop-in.
    The pass driver decrypts the secret with gpg.
-   podman mounts the URL at `/run/secrets/forwardproxy-parent` with mode 0400.
-2. `forwardproxy run` reads the file and parses the URL.
+   podman writes the URL into the OCI bundle `config.json` as the variable `FORWARDPROXY_PARENT_URL`.
+2. `forwardproxy run` reads the variable and removes it from its environment before it starts any child.
    It percent-decodes the user and the password.
+   ktutil, kinit, openssl, nft and squid never see the variable.
+   The kernel keeps the initial environment of `forwardproxy run` in `/proc/<pid>/environ` until the process replaces itself with squid.
 3. It writes `krb5.conf` to `/run/forwardproxy`.
 4. MIT `ktutil` builds `/run/forwardproxy/krb5.keytab` with `addent -password -p user@REALM -k 1 -f`.
    The password goes to ktutil's stdin after ktutil prompts for it.
@@ -155,13 +159,17 @@ Kerberos tries the canonical name of the parent only when the name as given fail
 | Data | Location | Survives a power loss |
 | --- | --- | --- |
 | Parent URL, encrypted | `$PASSWORD_STORE_DIR` or `~/.password-store` (`<id>.gpg`), plus the secret's metadata in podman's graphroot | yes |
-| Parent URL, decrypted | `userdata/secrets/forwardproxy-parent` in the container's directory under podman's graphroot, until podman removes the container | yes |
+| Parent URL, decrypted | `config.json` in the container's run directory `$XDG_RUNTIME_DIR/containers/overlay-containers/<id>/userdata/` and crun's copy in `$XDG_RUNTIME_DIR/crun/<id>/`, both tmpfs; memory of `forwardproxy run` | no |
+| Container database entry | `$XDG_RUNTIME_DIR/containers/db.sql` (transient store) | no |
+| Log | `$XDG_RUNTIME_DIR/forwardproxy.log` | no |
 | Keytab, krb5.conf, squid.conf | `/run/forwardproxy` (tmpfs inside the container) | no |
 | Kerberos tickets | squid's memory credential cache | no |
 
-Podman copies a `Secret=` value into the container's directory under the graphroot.
-The copy stays on disk while the container exists.
-A clean stop removes it, and a power loss leaves it until the next start replaces the container.
+No decrypted byte reaches persistent storage.
+The transient store moves the container's run directory, the OCI bundle and the database entry to the runroot.
+It does not move the container's static directory `userdata/` under the graphroot.
+Podman 5.7 and 6.1 copy a `type=mount` secret into that static directory, so a mounted secret would land on persistent disk even in the transient store.
+Podman puts a `type=env` secret only into the OCI bundle, which the transient store keeps on tmpfs.
 The unit sets `MemorySwapMax=0`, so the kernel does not swap the unit's memory or the tmpfs pages the unit wrote.
 This needs cgroup v2 with the memory controller delegated to the user manager.
 The gpg-agent runs outside the unit and relies on its own locked memory.
@@ -239,6 +247,21 @@ Nothing touches the host's firewall.
 - `forwardproxy-enforce` needs `ip`, `nft` and `nsenter` on the host.
 - Squid reopens `/dev/stdout` for its access log.
   `LogDriver=passthrough` gives the container no pipe and does not work.
+- The proxy container lives in podman's transient store, and everything else lives in the normal store.
+  Networks, IP leases, aardvark-dns entries, images and secrets are shared between the two.
+  - `podman ps`, `podman logs`, `podman exec` and `podman inspect` see the container only with `--transient-store`.
+    `forwardproxy-enforce` looks targets up in the normal store and therefore never acts on the proxy.
+  - The normal store does not know that the proxy uses its image and its networks.
+    `podman rmi`, `podman image prune -a`, `podman network rm`, `podman network prune` and `podman system prune` remove them while the proxy runs.
+    A removed image needs `just build`.
+    A removed network leaves the lease of 10.213.28.2 behind, and the proxy then fails to start with "requested ip address 10.213.28.2 is already allocated".
+    `podman network rm forwardproxy` and `systemctl --user restart forwardproxy-network.service` clear the lease, and so does a reboot.
+  - A power loss leaves the proxy container's static directory and its writable layer under the graphroot.
+    Neither store lists them afterwards.
+    Each unclean shutdown leaks one small directory.
+- `forwardproxy.network` reserves 10.213.28.128/25 for consumers, so no consumer takes the proxy's address.
+  podman applies `IPRange=` only when it creates the network.
+  An existing network needs `podman network rm forwardproxy` and a restart of `forwardproxy-network.service`.
 
 ## Layout
 
