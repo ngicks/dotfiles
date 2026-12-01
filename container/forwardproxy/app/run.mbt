@@ -54,12 +54,16 @@ async fn load_settings() -> @settings.Settings {
         "cannot read the parent URL secret at \{secret_path}: \{error_message(err)}",
       )
   }
-  let parent = @parent.parse(url)
+  // Both error types describe the secret or the drop-in, never the network,
+  // so a retry cannot succeed.
+  let parent = @parent.parse(url) catch { err => raise InvalidConfig("\{err}") }
   @settings.resolve(
     parent,
     realm?=env_opt("FORWARDPROXY_REALM"),
     kdc?=env_opt("FORWARDPROXY_KDC"),
-  )
+  ) catch {
+    err => raise InvalidConfig("\{err}")
+  }
 }
 
 ///|

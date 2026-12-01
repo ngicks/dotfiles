@@ -18,6 +18,11 @@ pub(all) suberror CredentialsRejected {
 }
 pub impl Show for CredentialsRejected
 
+pub(all) suberror InvalidConfig {
+  InvalidConfig(String)
+}
+pub impl Show for InvalidConfig
+
 pub(all) suberror RunError {
   RunError(String)
 }

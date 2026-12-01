@@ -2,9 +2,9 @@
 # parent proxy with Kerberos.
 #
 # The machine-local drop-in forwardproxy.container.d/10-domain.conf in
-# ~/.config/quadlet-env is the on/off switch. With FORWARDPROXY_REALM set, the
-# proxy starts with every graphical login. Without it, ExecCondition= skips
-# the unit before anything touches the secret. See
+# ~/.config/quadlet-env is the on/off switch. With it, the proxy starts with
+# every graphical login. Without it, ConditionPathExists= below skips the unit
+# before anything touches the secret. See
 # forwardproxy.container.d/10-domain.conf.example.
 #
 # Prerequisites: the image built from container/forwardproxy, and the parent
@@ -14,6 +14,11 @@ Description=Kerberos forward proxy to the corporate parent proxy
 # podman decrypts the pass-driver secret with gpg, and its pinentry needs the
 # display variables that reach the user manager before graphical-env.target.
 After=graphical-env.target
+# A failed Condition*= skips the unit without starting a single process, so an
+# unconfigured machine runs neither ExecStartPre= nor ExecStopPost=. An
+# ExecCondition= would still run ExecStopPost= and its podman rm. %E is
+# $XDG_CONFIG_HOME.
+ConditionPathExists=%E/quadlet-env/forwardproxy.container.d/10-domain.conf
 
 [Container]
 ContainerName=forwardproxy
@@ -43,14 +48,7 @@ LogDriver=journald
 Notify=true
 
 [Service]
-# Exit 1 skips the unit without marking it failed on machines without the
-# domain drop-in. ConditionEnvironment= cannot do this because it tests the
-# manager's environment, not this unit's Environment=. The shell keeps an
-# unset variable from logging "Referenced but unset environment variable".
-ExecCondition=/bin/sh -c 'test -n "$${FORWARDPROXY_REALM:-}"'
-# Decrypt the secret into the tmpfs file that Volume= above mounts. It runs
-# after ExecCondition=, so an unconfigured machine never asks for the
-# passphrase. The shell finds podman through $PODMAN, as the generated
+# Decrypt the secret into the tmpfs file that Volume= above mounts. The shell finds podman through $PODMAN, as the generated
 # ExecStart= does, or through the PATH of podman-static-dist's path.env
 # drop-in. systemd itself would search only its compiled-in path. The
 # container keeps its bind mount of the inode after ExecStartPost= unlinks the
@@ -72,8 +70,10 @@ RestartSec=10s
 RestartSteps=5
 RestartMaxDelaySec=5min
 # `forwardproxy run` exits 3 when the KDC rejects the credentials. Each retry
-# would be another failed logon that counts toward the domain lockout.
-RestartPreventExitStatus=3
+# would be another failed logon that counts toward the domain lockout. It
+# exits 4 when the secret's URL or the drop-in's settings are unusable, which
+# no retry can fix.
+RestartPreventExitStatus=3 4
 # The pinentry prompt for the secret blocks the start until it is answered.
 TimeoutStartSec=300
 

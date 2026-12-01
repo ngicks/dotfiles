@@ -10,8 +10,9 @@
 # set the realm, and run `systemctl --user daemon-reload`. Quadlet merges *.conf
 # drop-ins from every QUADLET_UNIT_DIRS entry and ignores this .example file.
 #
-# The values go to [Service] because ExecCondition= reads FORWARDPROXY_REALM
-# there. The unit passes them into the container with --env.
+# The unit's ConditionPathExists= looks for the copy at that path, so the
+# file name and the directory must match. The values go
+# to [Service], and the unit passes them into the container with --env.
 [Service]
 Environment=FORWARDPROXY_REALM=EXAMPLE.COM
 # Optional: KDC host for the realm. Kerberos otherwise finds the KDCs through

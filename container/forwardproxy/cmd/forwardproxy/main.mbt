@@ -27,6 +27,10 @@ async fn run() -> Int {
       @app.log("error: \{err}")
       return credentials_rejected_exit
     }
+    @app.InvalidConfig(_) as err => {
+      @app.log("error: \{err}")
+      return invalid_config_exit
+    }
     err => @app.log("error: \{@app.error_message(err)}")
   }
   1
@@ -36,3 +40,8 @@ async fn run() -> Int {
 /// Exit code of `run` when the KDC rejects the credentials. The unit lists it
 /// in RestartPreventExitStatus= so that systemd does not retry the logon.
 let credentials_rejected_exit : Int = 3
+
+///|
+/// Exit code of `run` when the secret or the domain drop-in is unusable. The
+/// unit lists it in RestartPreventExitStatus= as well.
+let invalid_config_exit : Int = 4

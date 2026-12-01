@@ -32,6 +32,19 @@ pub impl Show for CredentialsRejected with fn output(self, logger) {
 }
 
 ///|
+/// The parent URL in the secret or the settings of the domain drop-in are
+/// unusable. Retrying with the same configuration cannot succeed.
+pub(all) suberror InvalidConfig {
+  InvalidConfig(String)
+}
+
+///|
+pub impl Show for InvalidConfig with fn output(self, logger) {
+  let InvalidConfig(msg) = self
+  logger.write_string(msg)
+}
+
+///|
 /// Human-readable text of an error, without the `Failure(...)` wrapper.
 pub fn error_message(err : Error) -> String {
   match err {

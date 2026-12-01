@@ -13,7 +13,8 @@ The decrypted credentials and the keytab derived from them live only in RAM and 
 The machine-local drop-in `~/.config/quadlet-env/forwardproxy.container.d/10-domain.conf` is the switch.
 A machine with the drop-in starts the proxy with every graphical login, whatever network it is on.
 A machine without the drop-in never starts the proxy.
-The unit's `ExecCondition=` checks `FORWARDPROXY_REALM` and skips the unit when it is empty.
+The unit's `ConditionPathExists=` checks for that exact path under `$XDG_CONFIG_HOME`.
+Without it, systemd skips the unit without running any of its commands.
 A skipped unit is not marked failed, and it never decrypts the secret.
 Removing the drop-in and running `systemctl --user daemon-reload` turns the proxy off for the machine.
 
@@ -42,7 +43,8 @@ Removing the drop-in and running `systemctl --user daemon-reload` turns the prox
 
 3. Write the machine-local domain drop-in `~/.config/quadlet-env/forwardproxy.container.d/10-domain.conf`.
 
-   The values belong to `[Service]` because `ExecCondition=` reads `FORWARDPROXY_REALM` there.
+   The values belong to `[Service]`.
+   The unit passes them into the container with `--env`.
 
    ```ini
    [Service]
@@ -83,7 +85,7 @@ Consumers therefore mount the host CA bundle at `/etc/ssl/certs/ca-certificates.
 | --- | --- |
 | Image | `localhost/forwardproxy:<tag>`; the file `tag` holds the version |
 | Secret | podman secret `forwardproxy-parent` (pass driver), content `http://user:password@host:port`; the unit decrypts it to `$XDG_RUNTIME_DIR/forwardproxy-parent` and bind-mounts that file at `/run/secrets/forwardproxy-parent` |
-| `FORWARDPROXY_REALM` | Kerberos realm, equal to the AD domain. The value is upper-cased. Its presence turns the unit on. |
+| `FORWARDPROXY_REALM` | Kerberos realm, equal to the AD domain. Required unless the URL user is `user%40REALM`. The value is upper-cased. |
 | `FORWARDPROXY_KDC` | Optional `host[:port]` of a KDC. Kerberos otherwise discovers KDCs through DNS SRV records. |
 | Ports | 21328 explicit proxy; 21329 intercepted HTTP; 21330 intercepted HTTPS |
 | Networks | `forwardproxy` (10.213.28.0/24, gateway 10.213.28.1, no default route, squid at 10.213.28.2); `forwardproxy-egress` for squid's own default route |
@@ -96,7 +98,9 @@ It prepares the Kerberos, TLS and nftables state.
 It then replaces itself with squid in the foreground.
 Squid reports readiness through `NOTIFY_SOCKET`.
 The unit uses `Notify=true` and becomes active once squid listens.
-`run` exits 3 when the KDC rejects the credentials and 1 on any other error.
+`run` exits 3 when the KDC rejects the credentials.
+It exits 4 when the URL in the secret or the settings of the drop-in are unusable.
+It exits 1 on any other error.
 
 ### What the unit must provide
 
@@ -108,7 +112,7 @@ The unit uses `Notify=true` and becomes active once squid listens.
 - The log driver hands the container pipes (journald or k8s-file).
 - The container sits on the network `forwardproxy` at 10.213.28.2 and on the network `forwardproxy-egress`.
 - `PublishPort=127.0.0.1:21328:21328` serves host tools and `just test-explicit`.
-- `RestartPreventExitStatus=3` keeps systemd from retrying rejected credentials.
+- `RestartPreventExitStatus=3 4` keeps systemd from retrying rejected credentials and unusable settings.
   Every retry would count as another failed logon toward the domain account lockout.
 - `/run/secrets/forwardproxy-parent` is a bind mount of a file on a tmpfs.
   `run` refuses to start on any other file system.
@@ -116,7 +120,7 @@ The unit uses `Notify=true` and becomes active once squid listens.
 
 ## How the credentials flow
 
-1. `ExecStartPre=` runs `podman secret inspect --showsecret` after `ExecCondition=` has passed.
+1. `ExecStartPre=` runs `podman secret inspect --showsecret` after `ConditionPathExists=` has found the drop-in.
    The pass driver decrypts the secret with gpg.
    The shell writes the URL to `$XDG_RUNTIME_DIR/forwardproxy-parent` with mode 0600.
    `Volume=` bind-mounts that file at `/run/secrets/forwardproxy-parent`.
@@ -139,6 +143,7 @@ A wrong password or an unreachable KDC stops the container at step 5.
 The journal shows the reason.
 A rejected password, an unknown user, an expired password or a locked account ends the start with exit code 3.
 systemd does not retry exit code 3.
+An unusable URL or an invalid realm ends the start with exit code 4, which systemd does not retry either.
 An unreachable KDC ends the start with exit code 1.
 This happens when the machine boots before the network or the VPN is up.
 `Restart=on-failure` retries exit code 1 without a limit.

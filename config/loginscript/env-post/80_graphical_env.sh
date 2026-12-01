@@ -22,18 +22,19 @@ if [ "${IN_CONTAINER:-0}" != "1" ] \
     # 90_forwardproxy.sh reads the forwardproxy.service state right after this
     # file. The start queued above may still sit as a job, so this shell would
     # miss the proxy. Only this first shell waits, for about 5 s at most, until
-    # the unit reaches start-pre (the secret decryption, which may wait for
-    # pinentry) or settles. A machine without the domain drop-in has no
-    # FORWARDPROXY_REALM in the unit, ExecCondition= skips the unit there, and
-    # the shell does not wait at all.
-    case "$(systemctl --user show --property=Environment forwardproxy.service 2> /dev/null)" in
-      *FORWARDPROXY_REALM=[A-Za-z0-9]*) __ge_wait=0 ;;
-      *) __ge_wait=20 ;;
-    esac
+    # the unit leaves the job queue. The unit then sits in start-pre, which
+    # decrypts the secret and may wait for pinentry, or it has settled. The
+    # unit skips itself without the domain drop-in, so the shell does not wait
+    # at all on such a machine.
+    if [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/quadlet-env/forwardproxy.container.d/10-domain.conf" ]; then
+      __ge_wait=0
+    else
+      __ge_wait=20
+    fi
     while [ "$__ge_wait" -lt 20 ]; do
       case "$(systemctl --user show --property=SubState --property=Job forwardproxy.service 2> /dev/null)" in
         *SubState=start* | *SubState=running*) break ;;
-        *SubState=condition* | *Job=[0-9]*) ;;
+        *Job=[0-9]*) ;;
         *) break ;;
       esac
       sleep 0.25

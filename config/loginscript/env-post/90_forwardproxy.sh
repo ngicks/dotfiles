@@ -1,11 +1,11 @@
 # Points shells at the local forward proxy while forwardproxy.service starts or
-# runs. The unit alone decides whether this machine uses the proxy: its
-# ExecCondition= skips it without the domain drop-in. The shell only asks
-# systemd for the unit state.
+# runs. The unit alone decides whether this machine uses the proxy. It skips
+# itself without the domain drop-in. The shell only asks systemd for the unit
+# state.
 if [ "${IN_CONTAINER:-0}" != "1" ] && [ -d /run/systemd/system ]; then
   # SubState instead of is-active: ActiveState=activating also covers
-  # ExecCondition=, which may still skip the unit, and auto-restart, the wait
-  # between retries while the KDC is unreachable.
+  # auto-restart, the wait between retries while the KDC is unreachable, and
+  # no proxy listens then.
   case "$(systemctl --user show --property=SubState --value forwardproxy.service 2> /dev/null)" in
     start-pre | start | start-post | running*)
       export HTTP_PROXY=http://127.0.0.1:21328
