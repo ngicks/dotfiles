@@ -82,7 +82,7 @@ stop:
 # Show the proxy log; extra arguments go to podman logs (e.g. just logs -f).
 # After a failed start the container is gone, so the raw log file is shown.
 logs *args:
-    podman logs {{ args }} forwardproxy 2>/dev/null || cat "${XDG_RUNTIME_DIR}/forwardproxy.log"
+    podman --transient-store logs {{ args }} forwardproxy 2>/dev/null || cat "${XDG_RUNTIME_DIR}/forwardproxy.log"
 
 # Show the unit state.
 status:

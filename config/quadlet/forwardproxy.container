@@ -14,10 +14,9 @@ Description=Kerberos forward proxy to the corporate parent proxy
 # podman decrypts the pass-driver secret with gpg, and its pinentry needs the
 # display variables that reach the user manager before graphical-env.target.
 After=graphical-env.target
-# A failed Condition*= skips the unit without starting a single process, so an
-# unconfigured machine runs neither ExecStartPre= nor ExecStopPost=. An
-# ExecCondition= would still run ExecStopPost= and its podman rm. %E is
-# $XDG_CONFIG_HOME.
+# A failed Condition*= skips the unit without starting a single process. An
+# ExecCondition= would still run the generated ExecStopPost= and its podman rm.
+# %E is $XDG_CONFIG_HOME.
 ConditionPathExists=%E/quadlet-env/forwardproxy.container.d/10-domain.conf
 
 [Container]
@@ -26,13 +25,13 @@ Image=localhost/forwardproxy:1.0.0
 Network=forwardproxy.network:ip=10.213.28.2
 Network=forwardproxy-egress.network
 PublishPort=127.0.0.1:21328:21328
-# The parent URL comes from the podman secret forwardproxy-parent through
-# ExecStartPre= below, not through Secret=. podman copies a Secret= value into
-# the container's static dir under the graphroot: type=mount as
-# userdata/secrets/<name>, type=env inside the OCI bundle userdata/config.json.
-# Both are on persistent disk and survive a power loss. %t is the tmpfs
-# $XDG_RUNTIME_DIR.
-Volume=%t/forwardproxy-parent:/run/secrets/forwardproxy-parent:ro
+# podman copies the decrypted secret into the container's directory. With the
+# transient store that directory is under the runroot, a tmpfs, so the copy
+# does not survive a reboot or a power loss. Other podman commands see this
+# container only with --transient-store.
+GlobalArgs=--transient-store
+# Mounted at /run/secrets/forwardproxy-parent.
+Secret=forwardproxy-parent,type=mount,mode=0400
 Tmpfs=/run/forwardproxy:rw,noexec,nosuid,nodev,mode=0700,size=16m
 AddCapability=NET_ADMIN
 # systemd expands ${SSL_CERT_FILE} from the user manager environment.
@@ -55,17 +54,9 @@ LogOpt=path=%t/forwardproxy.log
 Notify=true
 
 [Service]
-# Decrypt the secret into the tmpfs file that Volume= above mounts. The shell finds podman through $PODMAN, as the generated
-# ExecStart= does, or through the PATH of podman-static-dist's path.env
-# drop-in. systemd itself would search only its compiled-in path. The
-# container keeps its bind mount of the inode after ExecStartPost= unlinks the
-# file; ExecStopPost= covers starts that fail before that.
-ExecStartPre=/bin/sh -c 'umask 077 && exec "$${PODMAN:-podman}" secret inspect --showsecret --format "{{.SecretData}}" forwardproxy-parent > %t/forwardproxy-parent'
-ExecStartPost=/bin/rm -f %t/forwardproxy-parent
-ExecStopPost=/bin/rm -f %t/forwardproxy-parent
-# Keeps the decrypted URL, the keytab and squid's tickets out of swap. The
-# tmpfs pages are charged to this unit's cgroup because ExecStartPre= and the
-# container write them. No MemoryMax= is needed for this to take effect.
+# Keeps the keytab and squid's tickets out of swap. The tmpfs pages are charged
+# to this unit's cgroup because the container writes them. No MemoryMax= is
+# needed for this to take effect.
 MemorySwapMax=0
 # An unreachable KDC fails the start with exit 1, for example when the machine
 # boots before the network or the VPN is up. The retries back off from 10 s to

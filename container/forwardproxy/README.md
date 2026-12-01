@@ -6,7 +6,7 @@ Host tools and containers use it as an explicit proxy on port 21328.
 Squid also intercepts tcp/80 and tcp/443 of containers on the `forwardproxy` podman network.
 Those containers need no proxy settings.
 One podman secret holds the parent URL with the domain credentials.
-The decrypted credentials and the keytab derived from them live only in RAM and on tmpfs.
+The keytab derived from the credentials lives only on tmpfs.
 
 ## On and off per machine
 
@@ -84,7 +84,7 @@ Consumers therefore mount the host CA bundle at `/etc/ssl/certs/ca-certificates.
 | Item | Value |
 | --- | --- |
 | Image | `localhost/forwardproxy:<tag>`; the file `tag` holds the version |
-| Secret | podman secret `forwardproxy-parent` (pass driver), content `http://user:password@host:port`; the unit decrypts it to `$XDG_RUNTIME_DIR/forwardproxy-parent` and bind-mounts that file at `/run/secrets/forwardproxy-parent` |
+| Secret | podman secret `forwardproxy-parent` (pass driver), content `http://user:password@host:port`; the unit mounts it with `Secret=` at `/run/secrets/forwardproxy-parent` |
 | `FORWARDPROXY_REALM` | Kerberos realm, equal to the AD domain. Required unless the URL user is `user%40REALM`. The value is upper-cased. |
 | `FORWARDPROXY_KDC` | Optional `host[:port]` of a KDC. Kerberos otherwise discovers KDCs through DNS SRV records. |
 | Ports | 21328 explicit proxy; 21329 intercepted HTTP; 21330 intercepted HTTPS |
@@ -108,7 +108,7 @@ It exits 1 on any other error.
   `run` needs `CAP_CHOWN` and `CAP_DAC_OVERRIDE`, and squid needs `CAP_SETUID` and `CAP_SETGID` to drop to the user `proxy`.
   `DropCapability=ALL` breaks the container.
 - `/run/forwardproxy` is a tmpfs mount of its own.
-  `run` refuses to start on any other file system.
+  `run` writes the keytab there.
 - The log driver hands the container pipes.
   The unit uses `k8s-file` with `max-size=10mb`, because the podman of `podman-static-dist` has no journald driver.
   The log file is `$XDG_RUNTIME_DIR/forwardproxy.log`, so it survives the removal of a container whose start failed.
@@ -117,23 +117,16 @@ It exits 1 on any other error.
 - `PublishPort=127.0.0.1:21328:21328` serves host tools and `just test-explicit`.
 - `RestartPreventExitStatus=3 4` keeps systemd from retrying rejected credentials and unusable settings.
   Every retry would count as another failed logon toward the domain account lockout.
-- `/run/secrets/forwardproxy-parent` is a bind mount of a file on a tmpfs.
-  `run` refuses to start on any other file system.
-  `Secret=forwardproxy-parent,type=mount` fails this check by design.
+- `Secret=forwardproxy-parent,type=mount` puts the parent URL at `/run/secrets/forwardproxy-parent`.
 
 ## How the credentials flow
 
-1. `ExecStartPre=` runs `podman secret inspect --showsecret` after `ConditionPathExists=` has found the drop-in.
+1. podman creates the container after `ConditionPathExists=` has found the drop-in.
    The pass driver decrypts the secret with gpg.
-   The shell writes the URL to `$XDG_RUNTIME_DIR/forwardproxy-parent` with mode 0600.
-   `Volume=` bind-mounts that file at `/run/secrets/forwardproxy-parent`.
-   `ExecStartPost=` unlinks the file once squid is ready, and `ExecStopPost=` unlinks it after a failed start.
-   The container keeps its mount of the unlinked file until it exits.
-2. `forwardproxy run` checks that `/run/secrets/forwardproxy-parent` is a tmpfs mount.
-   It reads the file and parses the URL.
+   podman mounts the URL at `/run/secrets/forwardproxy-parent` with mode 0400.
+2. `forwardproxy run` reads the file and parses the URL.
    It percent-decodes the user and the password.
 3. It writes `krb5.conf` to `/run/forwardproxy`.
-   It stops when that directory is not a tmpfs.
 4. MIT `ktutil` builds `/run/forwardproxy/krb5.keytab` with `addent -password -p user@REALM -k 1 -f`.
    The password goes to ktutil's stdin after ktutil prompts for it.
    The password never appears in argv or the environment.
@@ -162,14 +155,13 @@ Kerberos tries the canonical name of the parent only when the name as given fail
 | Data | Location | Survives a power loss |
 | --- | --- | --- |
 | Parent URL, encrypted | `$PASSWORD_STORE_DIR` or `~/.password-store` (`<id>.gpg`), plus the secret's metadata in podman's graphroot | yes |
-| Parent URL, decrypted | `$XDG_RUNTIME_DIR/forwardproxy-parent` (tmpfs) during the start, then only the container's mount of the unlinked file; memory of `forwardproxy run` | no |
+| Parent URL, decrypted | `userdata/secrets/forwardproxy-parent` in the container's directory under podman's graphroot, until podman removes the container | yes |
 | Keytab, krb5.conf, squid.conf | `/run/forwardproxy` (tmpfs inside the container) | no |
 | Kerberos tickets | squid's memory credential cache | no |
 
-The unit does not use `Secret=`.
-Podman 5.7 and 6.1 copy a `Secret=` value into the container's static directory under the graphroot.
-`type=mount` lands in `userdata/secrets/<name>`, and `type=env` lands in the OCI bundle `userdata/config.json`.
-Both copies stay on disk until podman removes the container, and both survive a power loss.
+Podman copies a `Secret=` value into the container's directory under the graphroot.
+The copy stays on disk while the container exists.
+A clean stop removes it, and a power loss leaves it until the next start replaces the container.
 The unit sets `MemorySwapMax=0`, so the kernel does not swap the unit's memory or the tmpfs pages the unit wrote.
 This needs cgroup v2 with the memory controller delegated to the user manager.
 The gpg-agent runs outside the unit and relies on its own locked memory.
@@ -260,7 +252,7 @@ Nothing touches the host's firewall.
 | `parent` | Parser of the parent URL |
 | `settings` | Resolution of realm, principal and KDC |
 | `render` | krb5.conf, squid.conf, nftables and ktutil text |
-| `procfs` | Parsers of `/proc/net/route` and `/proc/self/mountinfo` |
+| `procfs` | Parser of `/proc/net/route` |
 | `example` | Consumer unit example |
 
 `just moon-test` checks and tests the MoonBit module.

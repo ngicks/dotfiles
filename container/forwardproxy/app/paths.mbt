@@ -1,10 +1,9 @@
 ///|
-/// Where the unit bind-mounts the decrypted `forwardproxy-parent` secret from
-/// a tmpfs file.
+/// Where podman mounts the `forwardproxy-parent` secret.
 let secret_path : String = "/run/secrets/forwardproxy-parent"
 
 ///|
-/// tmpfs for everything derived from the secret. It must be memory-backed.
+/// The unit's tmpfs for everything derived from the secret.
 let state_dir : String = "/run/forwardproxy"
 
 ///|

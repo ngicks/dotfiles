@@ -4,19 +4,9 @@
 ///
 /// Returns only by raising.
 pub async fn run() -> Unit {
-  // podman's Secret= copies the value under its graphroot, which is
-  // persistent disk. The unit bind-mounts a tmpfs file instead, and this
-  // check keeps a Secret= or a baked-in file from being used.
-  ensure_memory_backed(
-    secret_path, "refusing to read the parent URL from persistent storage (bind-mount it from a tmpfs such as $XDG_RUNTIME_DIR)",
-  )
   let settings = load_settings()
   log(
     "parent \{settings.parent_host}:\{settings.parent_port} as \{settings.principal}",
-  )
-  ensure_memory_backed(
-    state_dir,
-    "refusing to write the keytab to a persistent layer (mount it with --tmpfs \{state_dir}:rw,mode=0700)",
   )
   // Children (ktutil, kinit, squid) inherit these.
   @env.set_env_var("KRB5_CONFIG", krb5_conf_path)
@@ -63,15 +53,6 @@ async fn load_settings() -> @settings.Settings {
     kdc?=env_opt("FORWARDPROXY_KDC"),
   ) catch {
     err => raise InvalidConfig("\{err}")
-  }
-}
-
-///|
-/// Fail with `consequence` unless `path` is itself a tmpfs or ramfs mount.
-async fn ensure_memory_backed(path : String, consequence : String) -> Unit {
-  let mountinfo = @fs.read_file("/proc/self/mountinfo").text()
-  if !@procfs.is_memory_mount(mountinfo, path) {
-    raise RunError("\{path} is not a tmpfs mount; \{consequence}")
   }
 }
 
