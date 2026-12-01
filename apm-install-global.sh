@@ -4,14 +4,21 @@ set -Cue
 
 script_dir=$(cd "$(dirname "$0")" && pwd -P)
 
-submodule=agents-package
+repo_url=https://github.com/ngicks/agents-package.git
+checkout="${script_dir}/agents-package"
 
-# --remote moves the submodule to the tip of its tracked branch instead of the
-# commit recorded in this repository, so every installation uses the latest
-# installer. A plain `git pull` inside the submodule fails on its detached HEAD.
-git -C "${script_dir}" submodule update --init --remote -- "${submodule}"
+# The checkout is a gitignored plain clone, not a submodule: every installation
+# uses the tip of main, so a commit pinned in this repository would only ever
+# show up as a dirty submodule.
+if [[ -d "${checkout}/.git" ]]; then
+  # --ff-only refuses to merge, so local commits in the checkout stop the
+  # installation instead of being silently installed.
+  git -C "${checkout}" pull --ff-only
+else
+  git clone "${repo_url}" "${checkout}"
+fi
 
-installer="${script_dir}/${submodule}/install-myenv.sh"
+installer="${checkout}/install-myenv.sh"
 
 if [[ ! -f "${installer}" ]]; then
   echo "$(basename "$0"): ${installer} not found" >&2

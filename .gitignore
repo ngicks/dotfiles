@@ -5,6 +5,8 @@
 apm_modules/
 /.mcp.json
 AGENTS.md
+# plain clone made by apm-install-global.sh; it always follows main, so no commit is pinned here
+/agents-package/
 
 /config/nvim/playground
 
@@ -15,6 +17,9 @@ AGENTS.md
 /config/zsh-abbr/
 # real server env; only the .example is tracked
 /config/dotfilesmgr/.env
+# machine-local quadlet units and drop-ins; only .gitkeep is tracked
+/config/quadlet-env/*
+!/config/quadlet-env/.gitkeep
 
 # machine-local btrfs mount settings; only the .example is tracked
 /setup/btrfs/mountpoints.json
@@ -38,6 +43,3 @@ _build/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
-# machine-local quadlet units and drop-ins; only .gitkeep is tracked
-/config/quadlet-env/*
-!/config/quadlet-env/.gitkeep
