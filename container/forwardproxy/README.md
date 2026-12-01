@@ -1,18 +1,36 @@
 # forwardproxy
 
-forwardproxy is a squid container that forwards all traffic to a corporate parent proxy.
-Squid authenticates to the parent with Kerberos (Negotiate).
+forwardproxy is a squid container that forwards traffic either through a corporate parent proxy or directly to the internet.
+It picks the route by itself and follows network changes while it runs.
 Host tools and containers use it as an explicit proxy on port 21328.
 Squid also intercepts tcp/80 and tcp/443 of containers on the `forwardproxy` podman network.
 Those containers need no proxy settings.
 One podman secret holds the parent URL with the domain credentials.
 The keytab derived from the credentials lives only on tmpfs.
 
+## Two routes
+
+- Upstream mode sends every request to the parent proxy.
+  Squid authenticates to the parent with Kerberos (Negotiate).
+- Direct mode sends every request straight to the origin servers.
+  It needs neither the parent nor Kerberos.
+
+The entrypoint `forwardproxy run` supervises squid and decides the route.
+It opens a TCP connection to the parent's host and port from the secret every 10 seconds.
+A connection attempt has a 3 second timeout, and a name that does not resolve counts as a failure.
+Two results in a row that contradict the current state switch the route, so a switch takes 20 to 30 seconds.
+Upstream mode also needs a keytab, which the entrypoint builds the first time the parent is reachable.
+The entrypoint then renders the other squid.conf and sends squid a SIGHUP.
+Every switch appears in the log as one line, for example `forwardproxy: route: direct -> upstream (parent proxy.corp.example.com:8080 reachable, keytab ready)`.
+Clients keep the same proxy settings in both modes.
+Direct mode inside the office network fails like any direct connection there.
+
 ## On and off per machine
 
 The machine-local drop-in `~/.config/quadlet-env/forwardproxy.container.d/10-domain.conf` is the switch.
 A machine with the drop-in starts the proxy with every graphical login, whatever network it is on.
 A machine without the drop-in never starts the proxy.
+On a machine with the drop-in, the proxy picks its route by itself, as the previous section describes.
 The unit's `ConditionPathExists=` checks for that exact path under `$XDG_CONFIG_HOME`.
 Without it, systemd skips the unit without running any of its commands.
 A skipped unit is not marked failed, and it never decrypts the secret.
@@ -93,14 +111,15 @@ Consumers therefore mount the host CA bundle at `/etc/ssl/certs/ca-certificates.
 
 The units live in `config/quadlet/forwardproxy.container`, `config/quadlet/forwardproxy.network` and `config/quadlet/forwardproxy-egress.network`.
 
-The entrypoint `/usr/local/bin/forwardproxy run` is the image's default command.
-It prepares the Kerberos, TLS and nftables state.
-It then replaces itself with squid in the foreground.
+The entrypoint `/usr/local/bin/forwardproxy run` is the image's default command and the container's PID 1.
+It prepares the Kerberos, TLS and nftables state and starts squid as its child.
+It forwards SIGTERM, SIGINT and SIGHUP to squid and exits with squid's exit status, or 128 plus the signal number when a signal killed squid.
 Squid reports readiness through `NOTIFY_SOCKET`.
-The unit uses `Notify=true` and becomes active once squid listens.
-`run` exits 3 when the KDC rejects the credentials.
+The unit uses `Notify=true` and becomes active once squid listens, in either mode.
+`run` exits 3 when the KDC rejects the credentials, at the start or on a later switch to the parent.
 It exits 4 when the URL in the secret or the settings of the drop-in are unusable.
-It exits 1 on any other error.
+It exits 1 on any other error during the start.
+An unreachable parent or KDC never fails the start; squid then starts in direct mode.
 
 ### What the unit must provide
 
@@ -126,29 +145,33 @@ It exits 1 on any other error.
 1. podman creates the container after `ConditionPathExists=` has found the drop-in.
    The pass driver decrypts the secret with gpg.
    podman writes the URL into the OCI bundle `config.json` as the variable `FORWARDPROXY_PARENT_URL`.
-2. `forwardproxy run` reads the variable and removes it from its environment before it starts any child.
-   It percent-decodes the user and the password.
+2. `forwardproxy run` reads the variable, overwrites its value in the process's initial environment and removes it before it starts any child.
+   `/proc/<pid>/environ` of `forwardproxy run` therefore no longer shows the URL.
+   It percent-decodes the user and the password and keeps them in its memory for the whole run.
    ktutil, kinit, openssl, nft and squid never see the variable.
-   The kernel keeps the initial environment of `forwardproxy run` in `/proc/<pid>/environ` until the process replaces itself with squid.
 3. It writes `krb5.conf` to `/run/forwardproxy`.
-4. MIT `ktutil` builds `/run/forwardproxy/krb5.keytab` with `addent -password -p user@REALM -k 1 -f`.
+4. The first time the parent is reachable, MIT `ktutil` builds `/run/forwardproxy/krb5.keytab` with `addent -password -p user@REALM -k 1 -f`.
    The password goes to ktutil's stdin after ktutil prompts for it.
    The password never appears in argv or the environment.
 5. `kinit -k -t` proves that the keytab yields a ticket.
-6. squid.conf gets `cache_peer ... login=NEGOTIATE:user@REALM`.
+6. The upstream squid.conf gets `cache_peer ... login=NEGOTIATE:user@REALM`.
    `KRB5_KTNAME` points squid at the keytab.
    Squid obtains and renews its tickets from the keytab by itself.
+   The keytab stays for the rest of the run, also through periods in direct mode.
 
-A wrong password or an unreachable KDC stops the container at step 5.
-`just logs` shows the reason.
-A rejected password, an unknown user, an expired password or a locked account ends the start with exit code 3.
-systemd does not retry exit code 3.
-An unusable URL or an invalid realm ends the start with exit code 4, which systemd does not retry either.
-An unreachable KDC ends the start with exit code 1.
-This happens when the machine boots before the network or the VPN is up.
-`Restart=on-failure` retries exit code 1 without a limit.
-The delay between retries grows from 10 seconds to 5 minutes.
-Each retry decrypts the secret again.
+`just logs` shows the reason of every failure.
+- An unreachable KDC keeps squid in direct mode.
+  The entrypoint tries again after 60 seconds.
+  No logon reached the KDC, so the retries cannot lock the account.
+  The start waits for this first attempt, which takes about 40 seconds when the KDC drops packets.
+- A rejected password, an unknown user, an expired password or a locked account ends the run with exit code 3.
+  The entrypoint stops squid first when it runs already.
+  systemd does not retry exit code 3, so the KDC sees exactly one failed logon.
+  This failure only occurs where the parent is reachable, and direct mode would not work there anyway.
+- An unusable URL or an invalid realm ends the start with exit code 4, which systemd does not retry either.
+- A crash of squid ends the run with squid's status, and `Restart=on-failure` restarts the unit.
+  The delay between restarts grows from 10 seconds to 5 minutes.
+  Each restart decrypts the secret again.
 
 Kerberos uses the parent host exactly as the URL spells it for the `HTTP/` service principal.
 `krb5.conf` sets `dns_canonicalize_hostname = fallback`.
@@ -159,7 +182,7 @@ Kerberos tries the canonical name of the parent only when the name as given fail
 | Data | Location | Survives a power loss |
 | --- | --- | --- |
 | Parent URL, encrypted | `$PASSWORD_STORE_DIR` or `~/.password-store` (`<id>.gpg`), plus the secret's metadata in podman's graphroot | yes |
-| Parent URL, decrypted | `config.json` in the container's run directory `$XDG_RUNTIME_DIR/containers/overlay-containers/<id>/userdata/` and crun's copy in `$XDG_RUNTIME_DIR/crun/<id>/`, both tmpfs; memory of `forwardproxy run` | no |
+| Parent URL, decrypted | `config.json` in the container's run directory `$XDG_RUNTIME_DIR/containers/overlay-containers/<id>/userdata/` and crun's copy in `$XDG_RUNTIME_DIR/crun/<id>/`, both tmpfs; memory of `forwardproxy run` for the whole run | no |
 | Container database entry | `$XDG_RUNTIME_DIR/containers/db.sql` (transient store) | no |
 | Log | `$XDG_RUNTIME_DIR/forwardproxy.log` | no |
 | Keytab, krb5.conf, squid.conf | `/run/forwardproxy` (tmpfs inside the container) | no |
@@ -195,14 +218,18 @@ flowchart LR
   nat --> interceptport
   explicit -->|"DNS"| aardvark
   transparent -->|"DNS"| aardvark
-  explicitport -->|"network forwardproxy-egress"| parent["corporate parent proxy"]
-  interceptport -->|"network forwardproxy-egress"| parent
+  explicitport -->|"upstream mode"| parent["corporate parent proxy"]
+  interceptport -->|"upstream mode"| parent
   parent --> internet["Internet"]
+  explicitport -->|"direct mode"| internet
+  interceptport -->|"direct mode"| internet
 ```
 
-Squid sends every request to the parent with a Kerberos `Proxy-Authorization` header.
+Squid reaches the parent and the internet through the network `forwardproxy-egress`.
+In upstream mode, squid sends every request to the parent with a Kerberos `Proxy-Authorization` header.
 For intercepted HTTPS, squid reads the SNI from the TLS ClientHello.
-Squid then opens a `CONNECT` tunnel through the parent.
+Squid then opens a `CONNECT` tunnel through the parent in upstream mode.
+In direct mode, squid connects to the address the consumer connected to.
 Squid never decrypts TLS.
 
 ## Why the redirect runs in squid's network namespace
@@ -245,6 +272,14 @@ Nothing touches the host's firewall.
 - Consumers on the `forwardproxy` network have no egress while the proxy is down.
   That includes machines without the domain drop-in.
 - `forwardproxy-enforce` needs `ip`, `nft` and `nsenter` on the host.
+- A switch reconfigures squid.
+  Squid closes and reopens its listening ports, and new connections are refused for a few milliseconds.
+  Connections that are open keep the route they started with.
+  A tunnel through a parent that has become unreachable breaks.
+- Squid keeps idle connections to the parent for one minute.
+  When the parent returns within that minute, the first request on such a connection can fail with 400.
+- Every probe opens and closes one connection to the parent.
+  The parent may log each one as a connection without a request, which is 360 lines per hour.
 - Squid reopens `/dev/stdout` for its access log.
   `LogDriver=passthrough` gives the container no pipe and does not work.
 - The proxy container lives in podman's transient store, and everything else lives in the normal store.

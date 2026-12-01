@@ -2,15 +2,15 @@
 package "ngicks/forwardproxy/app"
 
 // Values
-pub fn error_message(Error) -> String
+pub const CREDENTIALS_REJECTED_EXIT : Int32 = 3
 
-pub fn exec(String, Array[String]) -> Unit raise RunError
+pub fn error_message(Error) -> String
 
 pub fn exit(Int32) -> Unit
 
 pub async fn log(String) -> Unit
 
-pub async fn run() -> Unit
+pub async fn run() -> Int32
 
 // Errors
 pub(all) suberror CredentialsRejected {

@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ngicks/forwardproxy/route"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decide(Bool, Kerberos) -> Route
+
+pub fn kerberos_due(Bool, Kerberos, Int64) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Kerberos {
+  Missing(retry_at~ : Int64)
+  Ready
+}
+
+pub struct Reachability {
+  // private fields
+}
+pub fn Reachability::new(Bool, threshold~ : Int32) -> Self
+pub fn Reachability::observe(Self, Bool) -> Bool
+pub fn Reachability::up(Self) -> Bool
+
+#derive(Eq)
+pub(all) enum Route {
+  Upstream
+  Direct
+}
+pub impl Show for Route
+
+// Type aliases
+
+// Traits

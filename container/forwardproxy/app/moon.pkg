@@ -3,6 +3,8 @@ import {
   "moonbitlang/async/fs",
   "moonbitlang/async/io",
   "moonbitlang/async/process",
+  "moonbitlang/async/signal",
+  "moonbitlang/async/socket",
   "moonbitlang/async/stdio",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
@@ -10,11 +12,12 @@ import {
   "ngicks/forwardproxy/parent",
   "ngicks/forwardproxy/procfs",
   "ngicks/forwardproxy/render",
+  "ngicks/forwardproxy/route",
   "ngicks/forwardproxy/settings",
 }
 
 supported_targets = "native"
 
 options(
-  "native-stub": [ "exec.c" ],
+  "native-stub": [ "sys.c" ],
 )

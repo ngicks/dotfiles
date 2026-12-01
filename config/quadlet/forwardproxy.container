@@ -25,6 +25,9 @@ Image=localhost/forwardproxy:1.0.0
 Network=forwardproxy.network:ip=10.213.28.2
 Network=forwardproxy-egress.network
 PublishPort=127.0.0.1:21328:21328
+# Keeps proxy variables of the service environment, which would point squid's
+# helpers at squid itself, out of the container.
+HttpProxy=false
 # The transient store puts the container's run directory, with the OCI bundle
 # config.json, and its database entry under the runroot, a tmpfs. Other podman
 # commands see this container only with --transient-store.
@@ -61,19 +64,19 @@ Notify=true
 # to this unit's cgroup because the container writes them. No MemoryMax= is
 # needed for this to take effect.
 MemorySwapMax=0
-# An unreachable KDC fails the start with exit 1, for example when the machine
-# boots before the network or the VPN is up. The retries back off from 10 s to
-# 5 min and never give up, so the proxy comes up by itself once the KDC
-# answers. Each retry decrypts the secret again. pinentry asks again only when
-# gpg-agent has dropped the cached passphrase.
+# An unreachable parent proxy or KDC no longer fails the start: squid then
+# runs in direct mode, and the supervisor switches it to the parent once both
+# answer. Restart= covers a crash of squid or of the supervisor. The retries
+# back off from 10 s to 5 min. Each retry decrypts the secret again, and
+# pinentry asks again only when gpg-agent has dropped the cached passphrase.
 Restart=on-failure
 RestartSec=10s
 RestartSteps=5
 RestartMaxDelaySec=5min
-# `forwardproxy run` exits 3 when the KDC rejects the credentials. Each retry
-# would be another failed logon that counts toward the domain lockout. It
-# exits 4 when the secret's URL or the drop-in's settings are unusable, which
-# no retry can fix.
+# `forwardproxy run` exits 3 when the KDC rejects the credentials, at the start
+# or on a later switch to the parent. Each retry would be another failed logon
+# that counts toward the domain lockout. It exits 4 when the secret's URL or
+# the drop-in's settings are unusable, which no retry can fix.
 RestartPreventExitStatus=3 4
 # The pinentry prompt for the secret blocks the start until it is answered.
 TimeoutStartSec=300

@@ -96,11 +96,11 @@ test-explicit http_url="http://example.com/" https_url="https://example.com/":
 # Fetch through the explicit proxy from a container on the forwardproxy network.
 test-explicit-container http_url="http://example.com/" https_url="https://example.com/":
     @# curl reads only the lower-case http_proxy.
-    podman run --rm --network {{ network }} \
+    podman run --rm --http-proxy=false --network {{ network }} \
       -e http_proxy={{ explicit_proxy }} -e https_proxy={{ explicit_proxy }} \
       -v {{ ca_bundle }}:/etc/ssl/certs/ca-certificates.crt:ro \
       {{ curl_image }} -fsS -o /dev/null -w 'http  %{http_code}\n' {{ quote(http_url) }}
-    podman run --rm --network {{ network }} \
+    podman run --rm --http-proxy=false --network {{ network }} \
       -e http_proxy={{ explicit_proxy }} -e https_proxy={{ explicit_proxy }} \
       -v {{ ca_bundle }}:/etc/ssl/certs/ca-certificates.crt:ro \
       {{ curl_image }} -fsS -o /dev/null -w 'https %{http_code}\n' {{ quote(https_url) }}
@@ -110,7 +110,9 @@ test-transparent http_url="http://example.com/" https_url="https://example.com/"
     #!/usr/bin/env bash
     set -euo pipefail
     name=forwardproxy-test-transparent
-    podman run -d --rm --name "$name" --network {{ network }} \
+    # podman copies the host's proxy variables into containers by default. They
+    # point at 127.0.0.1 and would turn this into a broken explicit test.
+    podman run -d --rm --http-proxy=false --name "$name" --network {{ network }} \
       -v {{ ca_bundle }}:/etc/ssl/certs/ca-certificates.crt:ro \
       {{ curl_image }} sleep infinity >/dev/null
     trap 'podman rm -f -t 0 "$name" >/dev/null' EXIT
@@ -150,7 +152,7 @@ test-transparent http_url="http://example.com/" https_url="https://example.com/"
 
 # Resolve an external name inside a consumer; interception depends on it.
 test-dns name="example.com":
-    podman run --rm --network {{ network }} {{ curl_image }} nslookup {{ quote(name) }}
+    podman run --rm --http-proxy=false --network {{ network }} {{ curl_image }} nslookup {{ quote(name) }}
 
 # Check, format-check and test the MoonBit entrypoint.
 moon-test:

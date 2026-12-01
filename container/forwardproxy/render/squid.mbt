@@ -1,17 +1,39 @@
 ///|
-/// squid.conf that sends every request to the parent proxy and authenticates
-/// with Kerberos as `principal`.
+/// Parent proxy and the Kerberos principal squid authenticates as.
+pub(all) struct Peer {
+  host : String
+  port : Int32
+  principal : String
+}
+
+///|
+/// squid.conf for one route. With `parent`, squid sends every request to the
+/// parent proxy and authenticates with Kerberos (upstream mode). Without it,
+/// squid connects to the origin servers itself (direct mode).
 ///
 /// Squid itself turns the keytab named by `KRB5_KTNAME` into tickets and
 /// renews them, so no ticket cache has to be maintained outside squid.
 pub fn squid_conf(
-  parent_host~ : String,
-  parent_port~ : Int32,
-  principal~ : String,
+  parent? : Peer,
   tls_cert~ : String,
   tls_key~ : String,
   effective_user~ : String,
 ) -> String {
+  let route = match parent {
+    Some(p) =>
+      (
+        $|# Upstream mode: every request goes to the parent proxy.
+        $|cache_peer \{p.host} parent \{p.port} 0 no-query no-digest no-netdb-exchange default name=parent login=NEGOTIATE:\{p.principal}
+        $|never_direct allow all
+      )
+    None =>
+      (
+        $|# Direct mode: the parent proxy is unreachable, so squid connects to the
+        $|# origin servers itself. Intercepted connections go to the address the
+        $|# consumer connected to.
+        $|always_direct allow all
+      )
+  }
   let conf =
     $|# Rendered by `forwardproxy run`.
     $|visible_hostname forwardproxy
@@ -23,9 +45,9 @@ pub fn squid_conf(
     $|# tcp/80 and tcp/443 here and drops direct connections to them.
     $|http_port 0.0.0.0:\{HTTP_INTERCEPT_PORT} intercept
     $|# Squid peeks at the TLS ClientHello for the SNI and then splices the
-    $|# connection into a CONNECT tunnel through the parent. Staring or bumping
-    $|# would make squid terminate TLS, which needs a CA that consumers trust and
-    $|# an own TLS connection to the origin through the parent. The certificate
+    $|# connection, into a CONNECT tunnel through the parent in upstream mode.
+    $|# Staring or bumping would make squid terminate TLS, which needs a CA that
+    $|# consumers trust and an own TLS connection to the origin. The certificate
     $|# below only satisfies the https_port syntax and is never presented.
     $|# generate-host-certificates=off keeps squid from starting the certgen
     $|# helper, which would fail on its uninitialised database.
@@ -36,8 +58,7 @@ pub fn squid_conf(
     $|# Non-TLS traffic on tcp/443 is tunnelled to its original destination.
     $|on_unsupported_protocol tunnel all
     $|
-    $|cache_peer \{parent_host} parent \{parent_port} 0 no-query no-digest no-netdb-exchange default name=parent login=NEGOTIATE:\{principal}
-    $|never_direct allow all
+    $|\{route}
     $|
     $|# Consumers on podman networks and port forwarding from the host.
     $|acl localnet src 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 127.0.0.0/8 ::1
@@ -57,13 +78,12 @@ pub fn squid_conf(
     $|negative_dns_ttl 1 second
     $|
     $|cache deny all
-    $|# The ICMP pinger needs raw sockets, which the container lacks, and only
-    $|# measures direct origins. Every request goes to the parent.
+    $|# The ICMP pinger needs raw sockets, which the container lacks.
     $|pinger_enable off
     $|
-    $|# Debian's squid drops root after startup. The entrypoint hands the state
+    $|# Debian's squid drops root after startup. The supervisor hands the state
     $|# directory and its stdout/stderr to this user so the worker can read the
-    $|# keytab and reopen the log targets.
+    $|# keytab and squid.conf and reopen the log targets.
     $|cache_effective_user \{effective_user}
     $|pid_filename none
     $|logfile_rotate 0

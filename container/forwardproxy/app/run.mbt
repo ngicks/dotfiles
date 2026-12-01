@@ -1,39 +1,41 @@
 ///|
-/// Prepare Kerberos, TLS and nftables state from the secret, then replace this
-/// process with squid in the foreground.
+/// Prepare the Kerberos, TLS and nftables state, start squid on the route the
+/// parent's reachability allows, and keep switching the route while squid
+/// runs.
 ///
-/// Returns only by raising.
-pub async fn run() -> Unit {
+/// Returns squid's exit status, or 128 + signal when a signal ended squid.
+pub async fn run() -> Int32 {
+  forward_signals()
   let settings = load_settings()
   log(
     "parent \{settings.parent_host}:\{settings.parent_port} as \{settings.principal}",
   )
-  // Children (ktutil, kinit, squid) inherit these.
+  // Children (ktutil, kinit, squid) inherit these. squid needs them from the
+  // start, also when it starts in direct mode and the keytab comes later.
   @env.set_env_var("KRB5_CONFIG", krb5_conf_path)
   @env.set_env_var("KRB5_KTNAME", "FILE:" + keytab_path)
   write_private(
     krb5_conf_path,
     @render.krb5_conf(realm=settings.realm, kdc?=settings.kdc),
   )
-  create_keytab(settings)
-  verify_keytab(settings.principal)
   create_dummy_cert()
-  write_private(
-    squid_conf_path,
-    @render.squid_conf(
-      parent_host=settings.parent_host,
-      parent_port=settings.parent_port,
-      principal=settings.principal,
-      tls_cert=tls_cert_path,
-      tls_key=tls_key_path,
-      effective_user=squid_user,
-    ),
-  )
   load_nft_rules()
+  let peer : @render.Peer = {
+    host: settings.parent_host,
+    port: settings.parent_port,
+    principal: settings.principal,
+  }
+  // A later switch must not fail on a configuration error, so both routes
+  // are parsed before squid starts.
+  for route in [@route.Direct, @route.Upstream] {
+    write_private(squid_conf_path, render_squid_conf(route, peer))
+    run_quiet(squid_path, ["-k", "parse", "-f", squid_conf_path])
+  }
+  let state = Supervisor::new(settings, peer)
+  state.start()
+  write_private(squid_conf_path, render_squid_conf(state.route, peer))
   hand_over_to_squid_user()
-  run_quiet(squid_path, ["-k", "parse", "-f", squid_conf_path])
-  log("starting squid")
-  exec(squid_path, ["-N", "-f", squid_conf_path])
+  state.supervise()
 }
 
 ///|
@@ -43,10 +45,9 @@ fn load_settings() -> @settings.Settings raise {
       "\{secret_env} is empty; pass the secret with Secret=forwardproxy-parent,type=env,target=\{secret_env}",
     )
   }
-  // ktutil, kinit, openssl, nft and squid inherit this environment. Only the
-  // kernel's copy of the initial environment keeps the URL, in
-  // /proc/self/environ, until exec replaces this process with squid.
-  @env.unset_env_var(secret_env)
+  // ktutil, kinit, openssl, nft and squid inherit this environment, and
+  // /proc/1/environ would show the value for the whole run.
+  scrub_env(secret_env)
   // Both error types describe the secret or the drop-in, never the network,
   // so a retry cannot succeed.
   let parent = @parent.parse(url) catch { err => raise InvalidConfig("\{err}") }
@@ -115,11 +116,15 @@ async fn create_keytab(settings : @settings.Settings) -> Unit {
 /// Prove that the keytab yields a TGT before squid depends on it. The ticket
 /// goes to a memory cache and is discarded with kinit.
 async fn verify_keytab(principal : String) -> Unit {
-  let (code, output) = @process.collect_output_merged(
-    "kinit",
-    ["-k", "-t", keytab_path, principal],
-    extra_env={ "KRB5CCNAME": "MEMORY:verify" },
-  )
+  let (code, output) = @async.with_timeout(30_000, () => {
+    @process.collect_output_merged(
+      "kinit",
+      ["-k", "-t", keytab_path, principal],
+      extra_env={ "KRB5CCNAME": "MEMORY:verify" },
+    )
+  }) catch {
+    err => raise RunError("kinit did not finish: \{error_message(err)}")
+  }
   if code != 0 {
     let output = output.text().trim().to_owned()
     if kinit_rejected(output) {

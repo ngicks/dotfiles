@@ -22,7 +22,7 @@ if [ "${IN_CONTAINER:-0}" != "1" ] \
     # 90_forwardproxy.sh reads the forwardproxy.service state right after this
     # file. The start queued above may still sit as a job, so this shell would
     # miss the proxy. Only this first shell waits, for about 5 s at most, until
-    # the unit leaves the job queue. The unit then sits in start-pre, which
+    # the unit leaves the job queue. The unit then sits in start, where podman
     # decrypts the secret and may wait for pinentry, or it has settled. The
     # unit skips itself without the domain drop-in, so the shell does not wait
     # at all on such a machine.

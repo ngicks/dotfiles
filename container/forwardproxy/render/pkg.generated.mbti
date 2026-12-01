@@ -16,11 +16,16 @@ pub fn ktutil_write(String) -> String
 
 pub fn nft_ruleset(iface~ : String) -> String
 
-pub fn squid_conf(parent_host~ : String, parent_port~ : Int32, principal~ : String, tls_cert~ : String, tls_key~ : String, effective_user~ : String) -> String
+pub fn squid_conf(parent? : Peer, tls_cert~ : String, tls_key~ : String, effective_user~ : String) -> String
 
 // Errors
 
 // Types and methods
+pub(all) struct Peer {
+  host : String
+  port : Int32
+  principal : String
+}
 
 // Type aliases
 

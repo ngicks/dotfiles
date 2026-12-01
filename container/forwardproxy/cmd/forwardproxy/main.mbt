@@ -2,7 +2,8 @@
 let usage : String =
   #|usage: forwardproxy run
   #|
-  #|  run    prepare Kerberos, TLS and nftables state, then exec squid
+  #|  run    prepare Kerberos, TLS and nftables state, then run and supervise
+  #|         squid, switching between the parent proxy and direct connections
 
 ///|
 async fn main {
@@ -25,21 +26,18 @@ async fn run() -> Int32 {
   @app.run() catch {
     @app.CredentialsRejected(_) as err => {
       @app.log("error: \{err}")
-      return credentials_rejected_exit
+      @app.CREDENTIALS_REJECTED_EXIT
     }
     @app.InvalidConfig(_) as err => {
       @app.log("error: \{err}")
-      return invalid_config_exit
+      invalid_config_exit
     }
-    err => @app.log("error: \{@app.error_message(err)}")
+    err => {
+      @app.log("error: \{@app.error_message(err)}")
+      1
+    }
   }
-  1
 }
-
-///|
-/// Exit code of `run` when the KDC rejects the credentials. The unit lists it
-/// in RestartPreventExitStatus= so that systemd does not retry the logon.
-let credentials_rejected_exit : Int32 = 3
 
 ///|
 /// Exit code of `run` when the secret or the domain drop-in is unusable. The

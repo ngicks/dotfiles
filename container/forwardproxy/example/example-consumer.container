@@ -24,6 +24,9 @@ ContainerName=example-consumer
 Image=docker.io/curlimages/curl:8.11.1
 Exec=sleep infinity
 Network=forwardproxy.network
+# podman otherwise copies the proxy variables of the service environment into
+# the container. On the host they point at 127.0.0.1.
+HttpProxy=false
 # The parent proxy may inspect TLS; consumers need the CA bundle that trusts it.
 Volume=${SSL_CERT_FILE}:/etc/ssl/certs/ca-certificates.crt:ro
 Environment=http_proxy=http://forwardproxy:21328
