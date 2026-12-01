@@ -382,7 +382,7 @@ specifiers = ["latest"]
 
 [[tools."npm:@marp-team/marp-cli"]]
 version = "4.5.1"
-aube = { path = ".mise/locks/npm-marp-team-marp-cli/4.5.1", digest = "sha256:c3466d21ddc229926abe22ee776755a904cd6232f272d4cb33749f9558ea9c7d" }
+aube = { path = ".mise/locks/npm-marp-team-marp-cli/4.5.1", digest = "sha256:de837a25af5ac1623c9ab719cd1fa0529ac1444486eb034888c5e597374a0474" }
 backend = "npm:@marp-team/marp-cli"
 specifiers = ["latest"]
 
@@ -406,7 +406,7 @@ specifiers = ["latest"]
 
 [[tools."npm:zenn-cli"]]
 version = "0.5.18"
-aube = { path = ".mise/locks/npm-zenn-cli/0.5.18", digest = "sha256:5530a8b2ea3ef5c0fc57ca5005c9304b38d95a26b40262a9e46876f2e7d57e84" }
+aube = { path = ".mise/locks/npm-zenn-cli/0.5.18", digest = "sha256:7c71d57ed26b1aa714c840ab637003a8682b1879fe86f225b7f637d4363861a1" }
 backend = "npm:zenn-cli"
 specifiers = ["latest"]
 
@@ -414,7 +414,7 @@ specifiers = ["latest"]
 version = "0.39.2"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:7735f79674509707afcc2a2542b45a7154076cbe6f67fb1aa01c93eda12fc860" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:24b7d76477a1cba3ccebe56da9805115947d1f624476b1a87b0e6f7e09460c20" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
@@ -423,7 +423,7 @@ python = "3.14"
 version = "2.5.0"
 backend = "pypi:huggingface_hub"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:fbab1729ae7caed09afd17514b92633b76ea6cab9797435b4d094ed62b4745da" }
+uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:49c5e42272df5090e8d7fcd07352901587f748c0b9dfd37e879a840dd57aa887" }
 
 [tools."pypi:huggingface_hub".options]
 python = "3.14"
