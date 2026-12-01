@@ -388,19 +388,19 @@ specifiers = ["latest"]
 
 [[tools."npm:@mermaid-lint/cli"]]
 version = "0.53.1"
-aube = { path = ".mise/locks/npm-mermaid-lint-cli/0.53.1", digest = "sha256:dcf59337b9c160fdc3ebd37c77c8fa9aa07de5e54751c5528967c16406d66e89" }
+aube = { path = ".mise/locks/npm-mermaid-lint-cli/0.53.1", digest = "sha256:3c84f2e1f120b8746518a95ba41f2e004ed0793a8b8607e81cec6f6e408eb01d" }
 backend = "npm:@mermaid-lint/cli"
 specifiers = ["latest"]
 
 [[tools."npm:@slidev/cli"]]
 version = "53.2.1"
-aube = { path = ".mise/locks/npm-slidev-cli/53.2.1", digest = "sha256:7ec9f9de344c62eabb5332731e8499622004556869a124e764bd0291e640d5d1" }
+aube = { path = ".mise/locks/npm-slidev-cli/53.2.1", digest = "sha256:e90feb04073401cb00bdb0cbb37150f0649898d65ea22d2a74a4d074de107660" }
 backend = "npm:@slidev/cli"
 specifiers = ["latest"]
 
 [[tools."npm:difit"]]
 version = "5.0.12"
-aube = { path = ".mise/locks/npm-difit/5.0.12", digest = "sha256:9480907dc751e4eff3c0d2ac5b9b3610bce40e0a1d48d7de9f7858a180f40385" }
+aube = { path = ".mise/locks/npm-difit/5.0.12", digest = "sha256:0f634be07c9f71f71b1d5b46f34017c5814afe8ed017c914adb1c13d5bf14a0c" }
 backend = "npm:difit"
 specifiers = ["latest"]
 
@@ -414,7 +414,7 @@ specifiers = ["latest"]
 version = "0.39.1"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.1~741068e7", digest = "sha256:d3ac41c0f811d91afa6873916bffacd4b9283ac2290d6fac34872afd85944027" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.39.1~741068e7", digest = "sha256:ff005969f8adb9a3caddb2299db50238f59ffe1b58b976b1ac443ccd92d2215a" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
@@ -423,7 +423,7 @@ python = "3.14"
 version = "2.5.0"
 backend = "pypi:huggingface_hub"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:002518b527df85537a187ad7d095a2d23e96c041cac9aba99be4fab4d78ec70a" }
+uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:fbab1729ae7caed09afd17514b92633b76ea6cab9797435b4d094ed62b4745da" }
 
 [tools."pypi:huggingface_hub".options]
 python = "3.14"
