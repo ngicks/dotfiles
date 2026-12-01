@@ -411,10 +411,10 @@ backend = "npm:zenn-cli"
 specifiers = ["latest"]
 
 [[tools."pypi:apm-cli"]]
-version = "0.39.1"
+version = "0.39.2"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.1~741068e7", digest = "sha256:ff005969f8adb9a3caddb2299db50238f59ffe1b58b976b1ac443ccd92d2215a" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:7735f79674509707afcc2a2542b45a7154076cbe6f67fb1aa01c93eda12fc860" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
