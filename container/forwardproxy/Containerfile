@@ -24,6 +24,10 @@ ARG GIT_SSL_CAINFO=${SSL_CERT_FILE}
 # removed from the download server.
 ARG MOONBIT_INSTALL_VERSION="latest"
 
+# `moon update` fetches the registry index with git. Behind a corporate proxy
+# git may pick an auth scheme the proxy offers but the build cannot complete,
+# such as Negotiate, so the scheme is pinned to Basic.
+ENV GIT_HTTP_PROXY_AUTHMETHOD=basic
 ENV MOON_HOME=/opt/moonbit
 ENV PATH=/opt/moonbit/bin:${PATH}
 

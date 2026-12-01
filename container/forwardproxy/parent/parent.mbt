@@ -8,7 +8,7 @@ pub(all) struct Parent {
   user : String
   password : String
   host : String
-  port : Int
+  port : Int32
 }
 
 ///|
@@ -94,7 +94,7 @@ pub fn Parent::redacted(self : Parent) -> String {
 }
 
 ///|
-fn split_host_port(hostport : StringView) -> (String, Int) raise ParseError {
+fn split_host_port(hostport : StringView) -> (String, Int32) raise ParseError {
   guard hostport.rev_split_once(":") is Some((host, port)) else {
     if hostport.is_empty() {
       raise MissingHost
@@ -119,19 +119,19 @@ fn split_host_port(hostport : StringView) -> (String, Int) raise ParseError {
 pub fn is_hostname(s : StringView) -> Bool {
   !s.is_empty() &&
   s.length() <= 253 &&
-  s.all(c => c is ('a'..='z' | 'A'..='Z' | '0'..='9' | '.' | '-'))
+  s.all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '.' | '-'))
 }
 
 ///|
 /// Parse a decimal TCP port in 1..65535. Signs, spaces and leading `+` are
 /// rejected.
-pub fn parse_port(s : StringView) -> Int? {
+pub fn parse_port(s : StringView) -> Int32? {
   if s.is_empty() || s.length() > 5 {
     return None
   }
   let mut n = 0
   for c in s {
-    guard c is ('0'..='9') else { return None }
+    guard c is ('0'..<='9') else { return None }
     n = n * 10 + (c.to_int() - '0'.to_int())
   }
   if n >= 1 && n <= 65535 {

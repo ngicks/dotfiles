@@ -42,7 +42,14 @@ Volume=${SSL_CERT_FILE}:/etc/ssl/certs/ca-certificates.crt:ro
 # --env without a value copies the variable from the service environment and
 # skips it when unset.
 PodmanArgs=--env FORWARDPROXY_REALM --env FORWARDPROXY_KDC
-LogDriver=journald
+# podman-static-dist's podman is built without systemd, so it has no journald
+# log driver. max-size keeps the log file from growing without bound.
+LogDriver=k8s-file
+LogOpt=max-size=10mb
+# The default log file lives in the container's directory, which --rm deletes
+# together with the reason of a failed start. A file under the runtime
+# directory survives the container and keeps the access log on tmpfs.
+LogOpt=path=%t/forwardproxy.log
 # Squid sends READY=1 once it listens, so the unit becomes active only when
 # the proxy accepts requests and a failed keytab check fails the start.
 Notify=true

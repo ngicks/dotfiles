@@ -6,7 +6,7 @@
 /// renews them, so no ticket cache has to be maintained outside squid.
 pub fn squid_conf(
   parent_host~ : String,
-  parent_port~ : Int,
+  parent_port~ : Int32,
   principal~ : String,
   tls_cert~ : String,
   tls_key~ : String,

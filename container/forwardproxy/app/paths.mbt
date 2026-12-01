@@ -37,4 +37,4 @@ let squid_user : String = "proxy"
 let forwardproxy_network : String = "10.213.28.0"
 
 ///|
-let forwardproxy_prefix : Int = 24
+let forwardproxy_prefix : Int32 = 24

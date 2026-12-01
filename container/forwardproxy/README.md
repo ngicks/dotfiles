@@ -109,7 +109,10 @@ It exits 1 on any other error.
   `DropCapability=ALL` breaks the container.
 - `/run/forwardproxy` is a tmpfs mount of its own.
   `run` refuses to start on any other file system.
-- The log driver hands the container pipes (journald or k8s-file).
+- The log driver hands the container pipes.
+  The unit uses `k8s-file` with `max-size=10mb`, because the podman of `podman-static-dist` has no journald driver.
+  The log file is `$XDG_RUNTIME_DIR/forwardproxy.log`, so it survives the removal of a container whose start failed.
+  `podman logs forwardproxy` or `just logs` shows the log.
 - The container sits on the network `forwardproxy` at 10.213.28.2 and on the network `forwardproxy-egress`.
 - `PublishPort=127.0.0.1:21328:21328` serves host tools and `just test-explicit`.
 - `RestartPreventExitStatus=3 4` keeps systemd from retrying rejected credentials and unusable settings.
@@ -140,7 +143,7 @@ It exits 1 on any other error.
    Squid obtains and renews its tickets from the keytab by itself.
 
 A wrong password or an unreachable KDC stops the container at step 5.
-The journal shows the reason.
+`just logs` shows the reason.
 A rejected password, an unknown user, an expired password or a locked account ends the start with exit code 3.
 systemd does not retry exit code 3.
 An unusable URL or an invalid realm ends the start with exit code 4, which systemd does not retry either.

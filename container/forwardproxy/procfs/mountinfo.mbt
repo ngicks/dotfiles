@@ -29,7 +29,7 @@ fn unescape_octal(s : StringView) -> String {
   for rest = s {
     match rest {
       [] => break
-      ['\\', '0'..='3' as a, '0'..='7' as b, '0'..='7' as c, .. tail] => {
+      ['\\', '0'..<='3' as a, '0'..<='7' as b, '0'..<='7' as c, .. tail] => {
         let code = (a.to_int() - '0'.to_int()) * 64 +
           (b.to_int() - '0'.to_int()) * 8 +
           (c.to_int() - '0'.to_int())

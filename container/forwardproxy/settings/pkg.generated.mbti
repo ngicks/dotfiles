@@ -25,7 +25,7 @@ pub(all) struct Settings {
   realm : String
   password : String
   parent_host : String
-  parent_port : Int
+  parent_port : Int32
   kdc : String?
 }
 

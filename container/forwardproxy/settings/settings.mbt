@@ -10,7 +10,7 @@ pub(all) struct Settings {
   realm : String
   password : String
   parent_host : String
-  parent_port : Int
+  parent_port : Int32
   /// `host[:port]` of a KDC, or `None` to discover KDCs through DNS SRV.
   kdc : String?
 }

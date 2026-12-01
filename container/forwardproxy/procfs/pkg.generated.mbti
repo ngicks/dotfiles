@@ -4,9 +4,9 @@ package "ngicks/forwardproxy/procfs"
 // Values
 pub fn is_memory_mount(StringView, StringView) -> Bool
 
-pub fn parse_ipv4(StringView) -> UInt?
+pub fn parse_ipv4(StringView) -> UInt32?
 
-pub fn route_iface(StringView, network~ : UInt, prefix~ : Int) -> String?
+pub fn route_iface(StringView, network~ : UInt32, prefix~ : Int32) -> String?
 
 // Errors
 

@@ -6,7 +6,7 @@ pub fn error_message(Error) -> String
 
 pub fn exec(String, Array[String]) -> Unit raise RunError
 
-pub fn exit(Int) -> Unit
+pub fn exit(Int32) -> Unit
 
 pub async fn log(String) -> Unit
 

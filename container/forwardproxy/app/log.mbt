@@ -1,5 +1,5 @@
 ///|
-/// Write one diagnostic line to stderr, which ends up in the journal.
+/// Write one diagnostic line to stderr, which ends up in the container log.
 ///
 /// The write is unbuffered, unlike `println`, whose buffer `exec` would drop.
 pub async fn log(msg : String) -> Unit {

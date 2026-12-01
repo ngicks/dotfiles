@@ -6,7 +6,7 @@ pub fn is_hostname(StringView) -> Bool
 
 pub fn parse(StringView) -> Parent raise ParseError
 
-pub fn parse_port(StringView) -> Int?
+pub fn parse_port(StringView) -> Int32?
 
 // Errors
 pub(all) suberror ParseError {
@@ -29,7 +29,7 @@ pub(all) struct Parent {
   user : String
   password : String
   host : String
-  port : Int
+  port : Int32
 }
 pub fn Parent::redacted(Self) -> String
 

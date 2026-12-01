@@ -79,9 +79,10 @@ start:
 stop:
     systemctl --user stop {{ unit }}
 
-# Show the proxy log; extra arguments go to journalctl (e.g. just logs -f).
+# Show the proxy log; extra arguments go to podman logs (e.g. just logs -f).
+# After a failed start the container is gone, so the raw log file is shown.
 logs *args:
-    journalctl --user -u {{ unit }} --no-pager {{ args }}
+    podman logs {{ args }} forwardproxy 2>/dev/null || cat "${XDG_RUNTIME_DIR}/forwardproxy.log"
 
 # Show the unit state.
 status:
