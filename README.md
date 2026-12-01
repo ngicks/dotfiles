@@ -98,16 +98,16 @@ You may define `SYSTEM_PKG_UPDATE_NOT_ALLOWED=1` there to skip system package ma
 
 ## Each configs / target tools
 
+- autostart
+  - XDG autostart entries. `import-graphical-env.desktop` imports the graphical session variables into the systemd user manager and starts `graphical-env.target`.
 - cmdman
   - my own daemonizor tool: https://github.com/ngicks/cmdman
-- containers-quadlet
-  - Quadlet files. Load location is altered by podman installed via `podman-static-dist`(my tool) and / or `./config/environment.d/environment.d/75-podman.conf`
 - crabswarm
   - my own swis army knife utilities: https://github.com/ngicks/crabswarm
 - dotfilesmgr
   - config for the daemon managing dotfiles repo: https://github.com/ngicks/dotfiles-tool/tree/main/dotfilesmgr
 - environment.d
-  - config files for systemd user units
+  - environment of the systemd user manager. User units inherit it.
 - lazygit
   - TUI for git: https://github.com/jesseduffield/lazygit
 - loginscript
@@ -117,8 +117,12 @@ You may define `SYSTEM_PKG_UPDATE_NOT_ALLOWED=1` there to skip system package ma
 - nix
 - nvim
   - neovim, a TUI editor: https://neovim.io/
+- quadlet
+  - Quadlet units, e.g. the forward proxy built from `./container/forwardproxy`. `./config/environment.d/75-podman.conf` adds `~/.config/quadlet` to `QUADLET_UNIT_DIRS`.
+- quadlet-env
+  - Machine-local quadlet units and drop-ins. Only `.gitkeep` is tracked. home-manager does not link this directory. Place local files in `~/.config/quadlet-env`. `QUADLET_UNIT_DIRS` includes that directory.
 - systemd
-  - systemd user units
+  - systemd user units, e.g. `graphical-env.target`
 - tmux
   - terminal multiplexer / session persister
 - wezterm

@@ -1,0 +1,13 @@
+# Network that consumer containers join to reach the forward proxy at
+# 10.213.28.2.
+#
+# no_default_route leaves consumers without a default route, so their traffic
+# fails closed until forwardproxy-enforce installs a route through the proxy.
+# Internal= would cut the default route too, but aardvark-dns then answers
+# every name outside the network with NXDOMAIN, and consumers still resolve
+# external names themselves.
+[Network]
+NetworkName=forwardproxy
+Subnet=10.213.28.0/24
+Gateway=10.213.28.1
+Options=no_default_route=true

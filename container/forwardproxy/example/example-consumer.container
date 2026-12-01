@@ -1,0 +1,41 @@
+# Example consumer of forwardproxy. Copy it into a quadlet unit directory
+# (e.g. ~/.config/quadlet-env/) and run `systemctl --user daemon-reload`.
+#
+# A consumer uses the proxy explicitly, transparently, or both:
+#   explicit     Keep the proxy variables and drop ExecStartPost=. The
+#                forwardproxy network has no default route, so only the
+#                proxy and DNS are reachable.
+#   transparent  Drop the proxy variables and keep ExecStartPost=. It routes
+#                tcp/80 and tcp/443 to squid and drops all other egress.
+#   both         Keep both, as below. Clients that read the proxy variables
+#                use them; everything else on tcp/80 and tcp/443 is
+#                intercepted.
+#
+# For a pod, put Network= on the .pod unit and give ExecStartPost= the pod
+# name; forwardproxy-enforce then acts on the pod's shared network namespace.
+
+[Unit]
+Description=Example consumer of forwardproxy
+Wants=forwardproxy.service
+After=forwardproxy.service
+
+[Container]
+ContainerName=example-consumer
+Image=docker.io/curlimages/curl:8.11.1
+Exec=sleep infinity
+Network=forwardproxy.network
+# The parent proxy may inspect TLS; consumers need the CA bundle that trusts it.
+Volume=${SSL_CERT_FILE}:/etc/ssl/certs/ca-certificates.crt:ro
+Environment=http_proxy=http://forwardproxy:21328
+Environment=https_proxy=http://forwardproxy:21328
+Environment=HTTP_PROXY=http://forwardproxy:21328
+Environment=HTTPS_PROXY=http://forwardproxy:21328
+Environment=no_proxy=localhost,127.0.0.1
+Environment=NO_PROXY=localhost,127.0.0.1
+
+[Service]
+# Rules vanish with the network namespace, so they are applied on every start.
+ExecStartPost=%h/.local/bin/forwardproxy-enforce apply example-consumer
+
+[Install]
+WantedBy=default.target

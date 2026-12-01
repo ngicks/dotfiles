@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ngicks/forwardproxy/parent"
+
+// Values
+pub fn is_hostname(StringView) -> Bool
+
+pub fn parse(StringView) -> Parent raise ParseError
+
+pub fn parse_port(StringView) -> Int?
+
+// Errors
+pub(all) suberror ParseError {
+  UnsupportedScheme
+  MissingCredentials
+  MissingUser
+  MissingPassword
+  MissingHost
+  InvalidHost
+  MissingPort
+  InvalidPort
+  UnexpectedPath
+  InvalidPercentEncoding(field~ : String)
+  InvalidUtf8(field~ : String)
+}
+pub impl Show for ParseError
+
+// Types and methods
+pub(all) struct Parent {
+  user : String
+  password : String
+  host : String
+  port : Int
+}
+pub fn Parent::redacted(Self) -> String
+
+// Type aliases
+
+// Traits

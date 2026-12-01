@@ -1,0 +1,20 @@
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/io",
+  "moonbitlang/async/process",
+  "moonbitlang/async/stdio",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "ngicks/forwardproxy/parent",
+  "ngicks/forwardproxy/procfs",
+  "ngicks/forwardproxy/render",
+  "ngicks/forwardproxy/settings",
+}
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "exec.c" ],
+)

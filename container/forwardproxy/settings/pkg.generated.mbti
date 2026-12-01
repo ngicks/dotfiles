@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ngicks/forwardproxy/settings"
+
+import {
+  "ngicks/forwardproxy/parent",
+}
+
+// Values
+pub fn resolve(@parent.Parent, realm? : String, kdc? : String) -> Settings raise SettingsError
+
+// Errors
+pub(all) suberror SettingsError {
+  MissingRealm
+  RealmMismatch(from_user~ : String, from_env~ : String)
+  InvalidRealm
+  InvalidUser
+  InvalidPassword
+  InvalidKdc
+}
+pub impl Show for SettingsError
+
+// Types and methods
+pub(all) struct Settings {
+  principal : String
+  realm : String
+  password : String
+  parent_host : String
+  parent_port : Int
+  kdc : String?
+}
+
+// Type aliases
+
+// Traits

@@ -88,18 +88,31 @@ in
     (name: path: pkgs.lib.nameValuePair "nix-flake-inputs/${name}" { source = path; })
     flakeInputPaths;
 
-  # Quadlet units live here, NOT in ~/.config/containers: the static podman
-  # installer (builder/podman-static-dist/install.sh) replaces ~/.config/containers with
-  # a symlink to its bundled etc/containers and aborts if it is a real directory.
-  # config/environment.d/podman.conf sets QUADLET_UNIT_DIRS to this path so the
-  # rootless quadlet generator picks them up.
-  xdg.configFile."containers-quadlet" = {
-    source = ../../config/containers-quadlet;
+  # Quadlet units live here, NOT in ~/.config/containers: `podman-static-dist
+  # install` replaces ~/.config/containers with a symlink to its bundled
+  # etc/containers and aborts if it is a real directory.
+  # config/environment.d/75-podman.conf adds this path and the machine-local
+  # ~/.config/quadlet-env to QUADLET_UNIT_DIRS. quadlet-env is left unmanaged
+  # so that it stays writable; loginscript env/02_podman.sh creates it.
+  xdg.configFile."quadlet" = {
+    source = ../../config/quadlet;
     recursive = true;
   };
 
   xdg.configFile."environment.d" = {
     source = ../../config/environment.d;
+    recursive = true;
+  };
+
+  # Per-file links: podman-static-dist also links its units into
+  # ~/.config/systemd/user, so the directory itself must stay real.
+  xdg.configFile."systemd" = {
+    source = ../../config/systemd;
+    recursive = true;
+  };
+
+  xdg.configFile."autostart" = {
+    source = ../../config/autostart;
     recursive = true;
   };
 
@@ -236,7 +249,7 @@ in
     # System/Build Tools
     gnupg          # GPG encryption
     pinentry-qt    # Qt pinentry for GPG (also bundles a bin/pinentry-curses)
-    # terminal pinentry; used by forwardproxy's dedicated tmux agent. pinentry-qt
+    # terminal pinentry; bin/pinentry.sh falls back to it without a display. pinentry-qt
     # ships its own bin/pinentry-curses, so hiPrio lets this dedicated package win
     # the buildEnv collision instead of failing the home-manager-path build.
     (lib.hiPrio pinentry-curses)

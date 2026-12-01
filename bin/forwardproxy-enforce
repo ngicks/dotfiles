@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+#
+# forwardproxy-enforce apply|remove|status <container-or-pod>...
+#
+# Routes the egress of podman containers or pods on the forwardproxy network
+# through the forwardproxy squid and drops everything else. Squid intercepts
+# the tcp/80 and tcp/443 that arrive this way.
+#
+# The routes and nftables rules live in the target's network namespace and
+# vanish when it restarts. `apply` is idempotent, so it suits a quadlet
+# ExecStartPost=. The rules are installed from outside with the host's ip and
+# nft; the target needs no capabilities, and without CAP_NET_ADMIN it cannot
+# undo them.
+
+set -euo pipefail
+
+readonly SUBNET=10.213.28.0/24
+readonly SQUID_IP=10.213.28.2
+readonly DNS_IP=10.213.28.1
+readonly EXPLICIT_PORT=21328
+readonly TABLE=forwardproxy
+
+usage() {
+  echo "usage: forwardproxy-enforce apply|remove|status <container-or-pod>..." >&2
+  exit "${1:-2}"
+}
+
+die() {
+  echo "forwardproxy-enforce: $*" >&2
+  exit 1
+}
+
+# systemd user units often run without /usr/sbin or the nix profile in PATH.
+find_tool() {
+  local name=$1 dir
+  if command -v "$name" >/dev/null 2>&1; then
+    command -v "$name"
+    return
+  fi
+  for dir in /usr/sbin /sbin /usr/local/sbin /usr/bin "$HOME/.nix-profile/bin" /nix/var/nix/profiles/default/bin; do
+    if [ -x "$dir/$name" ]; then
+      echo "$dir/$name"
+      return
+    fi
+  done
+  die "$name not found on the host"
+}
+
+# Run a command in the network namespace of process $1 with host binaries.
+# Rootless podman owns that namespace through its user namespace, which
+# `podman unshare` enters.
+in_netns() {
+  local pid=$1
+  shift
+  if [ "$(id -u)" -eq 0 ]; then
+    "$NSENTER" -t "$pid" -n -- "$@"
+  else
+    "$PODMAN" unshare "$NSENTER" -t "$pid" -n -- "$@"
+  fi
+}
+
+# PID whose network namespace the target uses. A pod keeps its namespace in
+# the infra container.
+netns_pid() {
+  local target=$1 pid
+  if "$PODMAN" pod exists "$target" 2>/dev/null; then
+    target=$("$PODMAN" pod inspect --format '{{.InfraContainerID}}' "$target")
+    [ -n "$target" ] || die "pod $1 has no infra container"
+  fi
+  pid=$("$PODMAN" inspect --type container --format '{{.State.Pid}}' "$target" 2>/dev/null) ||
+    die "no container or pod named $1"
+  [ "${pid:-0}" -gt 0 ] || die "$1 is not running"
+  echo "$pid"
+}
+
+# Only the output chain is filtered. Inbound packets cannot carry data out by
+# themselves, and replies to inbound connections pass as established.
+# Outgoing ICMP needs no rule: errors about accepted flows are related, and
+# path MTU discovery depends on incoming ICMP, which is not filtered.
+# All IPv6 except loopback falls to the drop policy, and so does all UDP
+# except DNS, including QUIC on udp/443.
+ruleset() {
+  cat <<EOF
+table inet $TABLE {}
+delete table inet $TABLE
+table inet $TABLE {
+	chain output {
+		type filter hook output priority filter; policy drop;
+		oifname "lo" accept
+		ct state established,related accept
+		ip daddr $DNS_IP meta l4proto { tcp, udp } th dport 53 accept
+		ip daddr $SQUID_IP tcp dport $EXPLICIT_PORT accept
+		# tcp/80 and tcp/443 only when the route sends them to squid,
+		# which redirects them into its interception ports.
+		rt ip nexthop $SQUID_IP tcp dport { 80, 443 } accept
+	}
+}
+EOF
+}
+
+apply() {
+  local target=$1 pid addrs
+  pid=$(netns_pid "$target")
+  addrs=$(in_netns "$pid" "$IP" -4 -o addr show to "$SUBNET")
+  [ -n "$addrs" ] || die "$target is not attached to the forwardproxy network ($SUBNET)"
+  addrs=$(in_netns "$pid" "$IP" -4 -o addr show to "$SQUID_IP/32")
+  [ -z "$addrs" ] || die "$target holds $SQUID_IP; refusing to enforce on the proxy itself"
+  in_netns "$pid" "$IP" route replace default via "$SQUID_IP"
+  ruleset | in_netns "$pid" "$NFT" -f -
+  echo "forwardproxy-enforce: applied to $target"
+}
+
+remove() {
+  local target=$1 pid
+  pid=$(netns_pid "$target")
+  printf 'table inet %s {}\ndelete table inet %s\n' "$TABLE" "$TABLE" |
+    in_netns "$pid" "$NFT" -f -
+  in_netns "$pid" "$IP" route del default via "$SQUID_IP" 2>/dev/null || true
+  echo "forwardproxy-enforce: removed from $target"
+}
+
+status() {
+  local target=$1 pid
+  pid=$(netns_pid "$target")
+  echo "== $target"
+  in_netns "$pid" "$IP" -4 route show default
+  in_netns "$pid" "$NFT" list table inet "$TABLE" 2>/dev/null ||
+    echo "table inet $TABLE is not loaded"
+}
+
+main() {
+  case "${1:-}" in
+  apply | remove | status) ;;
+  -h | --help | help) usage 0 ;;
+  *) usage ;;
+  esac
+  [ $# -ge 2 ] || usage
+  local action=$1 target
+  shift
+
+  PODMAN=$(find_tool podman)
+  NSENTER=$(find_tool nsenter)
+  IP=$(find_tool ip)
+  NFT=$(find_tool nft)
+  readonly PODMAN NSENTER IP NFT
+
+  for target in "$@"; do
+    "$action" "$target"
+  done
+}
+
+main "$@"

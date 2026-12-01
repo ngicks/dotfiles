@@ -1,268 +1,260 @@
 # forwardproxy
 
-A credential-less **Kerberos/Negotiate** forward proxy that runs as a
-**host-wide service**. It authenticates to the corporate proxy on your behalf and
-exposes an unauthenticated local endpoint, so nothing on the host ever carries
-`HTTP_PROXY=http://user:password@...` in any env var, build-arg, or image layer.
+forwardproxy is a squid container that forwards all traffic to a corporate parent proxy.
+Squid authenticates to the parent with Kerberos (Negotiate).
+Host tools and containers use it as an explicit proxy on port 21328.
+Squid also intercepts tcp/80 and tcp/443 of containers on the `forwardproxy` podman network.
+Those containers need no proxy settings.
+One podman secret holds the parent URL with the domain credentials.
+The decrypted credentials and the keytab derived from them live only in RAM and on tmpfs.
 
-- Host processes: `HTTP_PROXY=http://127.0.0.1:3128`
-- Containers (devenv): `HTTP_PROXY=http://host.containers.internal:3128`
+## On and off per machine
 
-## How the secret is handled
+The machine-local drop-in `~/.config/quadlet-env/forwardproxy.container.d/10-domain.conf` is the switch.
+A machine with the drop-in starts the proxy with every graphical login, whatever network it is on.
+A machine without the drop-in never starts the proxy.
+The unit's `ExecCondition=` checks `FORWARDPROXY_REALM` and skips the unit when it is empty.
+A skipped unit is not marked failed, and it never decrypts the secret.
+Removing the drop-in and running `systemctl --user daemon-reload` turns the proxy off for the machine.
 
-Your domain **password lives only in a gpg-encrypted file at rest**. It is never
-stored decrypted anywhere. At each (re)start the container:
+## Quick start
 
-1. Decrypts the password through a forwarded, **dedicated single-key gpg-agent**
-   extra socket. The agent prompts via a **dedicated tmux server** (terminal
-   pinentry, nothing cached) — see [Answering the pinentry prompt](#answering-the-pinentry-prompt).
-2. Pipes it **straight into `kinit`** — never into a variable, env, or file — to
-   mint a Kerberos **ticket (TGT)**, then the password is gone from memory.
-3. Runs **Squid**, which forwards everything to the corporate proxy and
-   authenticates to it with the **ticket** (`cache_peer ... login=NEGOTIATE
-   auth-no-keytab`, Negotiate/SPNEGO). Squid never sees the password.
-4. Renews the ticket **from itself** (no password) until the realm's renewable
-   lifetime ends, then exits so systemd restarts it → one fresh pinentry.
+1. Build the image `localhost/forwardproxy:1.0.0`.
 
-This is exactly Kerberos's design: the password's only job is to obtain a
-short-lived token; the token does the talking.
+   ```sh
+   just build
+   ```
 
-The gpg-agent is **dedicated** (a separate keyring holding one encrypt-only key)
-because the extra socket restricts *commands*, not *which keys* it can use — a
-shared agent would let a compromised container decrypt/sign with all your keys.
+2. Store the parent URL as the podman secret `forwardproxy-parent`.
+   Percent-encode the user and the password (`@` is `%40`, `:` is `%3A`, `/` is `%2F`, `%` is `%25`).
 
+   ```sh
+   just secret-create key=<gpg key id>
+   # Parent proxy URL (http://user:password@host:port): http://alice:s3cr%40t@proxy.corp.example.com:8080
+   ```
+
+   The secret uses podman's `pass` driver.
+   The driver encrypts the secret with the given gpg key.
+   The encrypted file goes to `$PASSWORD_STORE_DIR` or `~/.password-store`.
+   `just secret-create key=<gpg key id>,root=<absolute dir>` selects another directory.
+   The pass driver resolves a missing or relative `root` against the current directory of every podman call.
+   The recipe therefore always passes an absolute `root`.
+
+3. Write the machine-local domain drop-in `~/.config/quadlet-env/forwardproxy.container.d/10-domain.conf`.
+
+   The values belong to `[Service]` because `ExecCondition=` reads `FORWARDPROXY_REALM` there.
+
+   ```ini
+   [Service]
+   Environment=FORWARDPROXY_REALM=CORP.EXAMPLE.COM
+   # Environment=FORWARDPROXY_KDC=dc1.corp.example.com
+   ```
+
+4. Start the unit and check it.
+
+   ```sh
+   systemctl --user daemon-reload
+   just start
+   just status
+   just test-explicit
+   ```
+
+`just` lists every recipe.
+The container tests are `test-explicit-container`, `test-transparent` and `test-dns`.
+
+## Using the proxy
+
+- Host tools set `http_proxy` and `https_proxy` to `http://127.0.0.1:21328`.
+- An explicit consumer joins the network `forwardproxy` and sets `http_proxy` and `https_proxy` to `http://forwardproxy:21328`.
+  The network has no default route.
+  The consumer reaches only the proxy and DNS.
+- A transparent consumer joins the network `forwardproxy`.
+  `forwardproxy-enforce apply <container-or-pod>` runs after every start.
+  The command routes the consumer's traffic to squid and drops everything except tcp/80, tcp/443 and DNS.
+- A consumer can combine both modes.
+
+`example/example-consumer.container` shows a consumer unit with both modes.
+The parent proxy may inspect TLS.
+Consumers therefore mount the host CA bundle at `/etc/ssl/certs/ca-certificates.crt`.
+
+## Configuration
+
+| Item | Value |
+| --- | --- |
+| Image | `localhost/forwardproxy:<tag>`; the file `tag` holds the version |
+| Secret | podman secret `forwardproxy-parent` (pass driver), content `http://user:password@host:port`; the unit decrypts it to `$XDG_RUNTIME_DIR/forwardproxy-parent` and bind-mounts that file at `/run/secrets/forwardproxy-parent` |
+| `FORWARDPROXY_REALM` | Kerberos realm, equal to the AD domain. The value is upper-cased. Its presence turns the unit on. |
+| `FORWARDPROXY_KDC` | Optional `host[:port]` of a KDC. Kerberos otherwise discovers KDCs through DNS SRV records. |
+| Ports | 21328 explicit proxy; 21329 intercepted HTTP; 21330 intercepted HTTPS |
+| Networks | `forwardproxy` (10.213.28.0/24, gateway 10.213.28.1, no default route, squid at 10.213.28.2); `forwardproxy-egress` for squid's own default route |
+| State | tmpfs at `/run/forwardproxy` (mode 0700) |
+
+The units live in `config/quadlet/forwardproxy.container`, `config/quadlet/forwardproxy.network` and `config/quadlet/forwardproxy-egress.network`.
+
+The entrypoint `/usr/local/bin/forwardproxy run` is the image's default command.
+It prepares the Kerberos, TLS and nftables state.
+It then replaces itself with squid in the foreground.
+Squid reports readiness through `NOTIFY_SOCKET`.
+The unit uses `Notify=true` and becomes active once squid listens.
+`run` exits 3 when the KDC rejects the credentials and 1 on any other error.
+
+### What the unit must provide
+
+- The container starts as root with podman's default capabilities plus `CAP_NET_ADMIN`.
+  `run` needs `CAP_CHOWN` and `CAP_DAC_OVERRIDE`, and squid needs `CAP_SETUID` and `CAP_SETGID` to drop to the user `proxy`.
+  `DropCapability=ALL` breaks the container.
+- `/run/forwardproxy` is a tmpfs mount of its own.
+  `run` refuses to start on any other file system.
+- The log driver hands the container pipes (journald or k8s-file).
+- The container sits on the network `forwardproxy` at 10.213.28.2 and on the network `forwardproxy-egress`.
+- `PublishPort=127.0.0.1:21328:21328` serves host tools and `just test-explicit`.
+- `RestartPreventExitStatus=3` keeps systemd from retrying rejected credentials.
+  Every retry would count as another failed logon toward the domain account lockout.
+- `/run/secrets/forwardproxy-parent` is a bind mount of a file on a tmpfs.
+  `run` refuses to start on any other file system.
+  `Secret=forwardproxy-parent,type=mount` fails this check by design.
+
+## How the credentials flow
+
+1. `ExecStartPre=` runs `podman secret inspect --showsecret` after `ExecCondition=` has passed.
+   The pass driver decrypts the secret with gpg.
+   The shell writes the URL to `$XDG_RUNTIME_DIR/forwardproxy-parent` with mode 0600.
+   `Volume=` bind-mounts that file at `/run/secrets/forwardproxy-parent`.
+   `ExecStartPost=` unlinks the file once squid is ready, and `ExecStopPost=` unlinks it after a failed start.
+   The container keeps its mount of the unlinked file until it exits.
+2. `forwardproxy run` checks that `/run/secrets/forwardproxy-parent` is a tmpfs mount.
+   It reads the file and parses the URL.
+   It percent-decodes the user and the password.
+3. It writes `krb5.conf` to `/run/forwardproxy`.
+   It stops when that directory is not a tmpfs.
+4. MIT `ktutil` builds `/run/forwardproxy/krb5.keytab` with `addent -password -p user@REALM -k 1 -f`.
+   The password goes to ktutil's stdin after ktutil prompts for it.
+   The password never appears in argv or the environment.
+5. `kinit -k -t` proves that the keytab yields a ticket.
+6. squid.conf gets `cache_peer ... login=NEGOTIATE:user@REALM`.
+   `KRB5_KTNAME` points squid at the keytab.
+   Squid obtains and renews its tickets from the keytab by itself.
+
+A wrong password or an unreachable KDC stops the container at step 5.
+The journal shows the reason.
+A rejected password, an unknown user, an expired password or a locked account ends the start with exit code 3.
+systemd does not retry exit code 3.
+An unreachable KDC ends the start with exit code 1.
+This happens when the machine boots before the network or the VPN is up.
+`Restart=on-failure` retries exit code 1 without a limit.
+The delay between retries grows from 10 seconds to 5 minutes.
+Each retry decrypts the secret again.
+
+Kerberos uses the parent host exactly as the URL spells it for the `HTTP/` service principal.
+`krb5.conf` sets `dns_canonicalize_hostname = fallback`.
+Kerberos tries the canonical name of the parent only when the name as given fails.
+
+### What is stored where
+
+| Data | Location | Survives a power loss |
+| --- | --- | --- |
+| Parent URL, encrypted | `$PASSWORD_STORE_DIR` or `~/.password-store` (`<id>.gpg`), plus the secret's metadata in podman's graphroot | yes |
+| Parent URL, decrypted | `$XDG_RUNTIME_DIR/forwardproxy-parent` (tmpfs) during the start, then only the container's mount of the unlinked file; memory of `forwardproxy run` | no |
+| Keytab, krb5.conf, squid.conf | `/run/forwardproxy` (tmpfs inside the container) | no |
+| Kerberos tickets | squid's memory credential cache | no |
+
+The unit does not use `Secret=`.
+Podman 5.7 and 6.1 copy a `Secret=` value into the container's static directory under the graphroot.
+`type=mount` lands in `userdata/secrets/<name>`, and `type=env` lands in the OCI bundle `userdata/config.json`.
+Both copies stay on disk until podman removes the container, and both survive a power loss.
+The unit sets `MemorySwapMax=0`, so the kernel does not swap the unit's memory or the tmpfs pages the unit wrote.
+This needs cgroup v2 with the memory controller delegated to the user manager.
+The gpg-agent runs outside the unit and relies on its own locked memory.
+
+## Topology
+
+```mermaid
+flowchart LR
+  hosttools["host tools"]
+  subgraph fpnet["network forwardproxy 10.213.28.0/24, no default route"]
+    explicit["explicit consumer<br/>https_proxy=forwardproxy:21328"]
+    transparent["transparent consumer<br/>default via 10.213.28.2"]
+    aardvark["aardvark-dns<br/>10.213.28.1"]
+  end
+  subgraph squidns["forwardproxy container 10.213.28.2"]
+    nat["nftables prerouting<br/>80 to 21329, 443 to 21330"]
+    explicitport["squid 21328"]
+    interceptport["squid 21329 and 21330"]
+  end
+  hosttools -->|"127.0.0.1:21328"| explicitport
+  explicit -->|"tcp 21328"| explicitport
+  transparent -->|"tcp 80 and 443"| nat
+  nat --> interceptport
+  explicit -->|"DNS"| aardvark
+  transparent -->|"DNS"| aardvark
+  explicitport -->|"network forwardproxy-egress"| parent["corporate parent proxy"]
+  interceptport -->|"network forwardproxy-egress"| parent
+  parent --> internet["Internet"]
 ```
-dedicated gpg-agent  (separate GNUPGHOME, ONE encrypt-only key)
-        │  S.gpg-agent.extra  (restricted commands, single key)
-        ▼  decrypt password ──pipe──► kinit ──► Kerberos ticket (TGT)
-┌──────────────────────────┐  Negotiate  ┌───────────────────────┐
-│ forwardproxy (squid)     │  (ticket)   │ corporate Squid       │
-│  Network=host  :3128     │ ──────────► │ (UPSTREAM_HOST:PORT)  │
-└──────────────────────────┘             └───────────────────────┘
-   ▲ 127.0.0.1:3128 (host tools)
-   ▲ host.containers.internal:3128 (containers)
-```
 
-It runs with **host networking** so squid sees real client source IPs, which makes
-the ACL meaningful (rootless published ports masquerade the source IP and would
-defeat it).
+Squid sends every request to the parent with a Kerberos `Proxy-Authorization` header.
+For intercepted HTTPS, squid reads the SNI from the TLS ClientHello.
+Squid then opens a `CONNECT` tunnel through the parent.
+Squid never decrypts TLS.
+
+## Why the redirect runs in squid's network namespace
+
+Squid learns the original destination of an intercepted connection from conntrack.
+Conntrack state exists per network namespace.
+The redirect therefore has to happen in the namespace where squid listens.
+A redirect inside the consumer would point at the consumer's own loopback.
+
+The split also keeps consumers from changing the rules.
+The redirect rules belong to the squid container.
+`forwardproxy-enforce` installs the consumer's route and egress filter from outside through `podman unshare nsenter`.
+A consumer without `CAP_NET_ADMIN` cannot remove them.
+The squid container uses `CAP_NET_ADMIN` only inside its own namespace.
+Nothing touches the host's firewall.
+
+## Requirements and limits
+
+- Consumers must resolve external names to real addresses.
+  A transparent consumer connects to the resolved address.
+  The route sends that connection to squid.
+  `just test-dns` checks the resolution.
+- Squid checks that the Host header or the SNI resolves to the address the consumer connected to.
+  Squid and the consumers ask the same upstream resolvers through aardvark-dns.
+  `negative_dns_ttl 1 second` lowers squid's minimum cache time for answers from one minute to one second.
+  Squid then keeps an answer only for its record TTL.
+  Several upstream resolvers without a shared cache can still hand out different addresses within one TTL.
+  The check then fails, and squid answers 409.
+  A TLS client sees the 409 as a failed handshake.
+  Explicit mode skips the check.
+- The pass driver decrypts the secret on every container start and restart.
+  gpg-agent and pinentry must be reachable from the systemd user manager at that moment.
+  The graphical session must import `DISPLAY` and `WAYLAND_DISPLAY` into the user manager before forwardproxy starts.
+- The route and the nftables rules of a consumer vanish when the consumer restarts.
+  A consumer unit runs `forwardproxy-enforce apply` in `ExecStartPost=`.
+  A consumer restarted by hand needs the command again.
+- Squid does not speak HTTP/3.
+  `forwardproxy-enforce` drops all consumer UDP except DNS.
+  Clients then fall back from QUIC to TCP.
+- Consumers on the `forwardproxy` network have no egress while the proxy is down.
+  That includes machines without the domain drop-in.
+- `forwardproxy-enforce` needs `ip`, `nft` and `nsenter` on the host.
+- Squid reopens `/dev/stdout` for its access log.
+  `LogDriver=passthrough` gives the container no pipe and does not work.
 
 ## Layout
 
-```
-Containerfile               image definition (build context is this dir)
-tag                         fixed image tag, read by build.sh
-resource/                   files COPYed into the image
-  entrypoint.sh
-  squid.conf.template
-script/                     host-side scripts/examples (not shipped in the image)
-  build.sh
-  setup-gpg.sh
-config/containers-quadlet/forwardproxy.container
-                            Home Manager-installed Quadlet unit (QUADLET_UNIT_DIRS
-                            in environment.d/podman.conf points the generator here)
-config/systemd/user/forwardproxy-gpg-agent.service
-                            Home Manager-installed dedicated gpg-agent unit
-config/systemd/user/forwardproxy.service.d/10-office-only.conf
-                            skips the generated Quadlet service off-office
-config/environment.d/podman.conf
-                            points Quadlet/systemd generators at static podman
-config/forwardproxy/forwardproxy.env.example
-                            template for local, untracked office settings
-config/forwardproxy/pinentry-tmux
-                            agent pinentry-program (dedicated-tmux pinentry
-                            plumbing); Home Manager-installed to
-                            ~/.config/forwardproxy, so it stays in sync with the repo
-```
+| Path | Content |
+| --- | --- |
+| `Containerfile` | Builder stage for the MoonBit binary and the Debian trixie squid image |
+| `justfile` | Build, operation and test recipes |
+| `tag` | Image version |
+| `cmd/forwardproxy` | Entrypoint `main` |
+| `app` | `run` with its side effects, and the `execv` stub |
+| `parent` | Parser of the parent URL |
+| `settings` | Resolution of realm, principal and KDC |
+| `render` | krb5.conf, squid.conf, nftables and ktutil text |
+| `procfs` | Parsers of `/proc/net/route` and `/proc/self/mountinfo` |
+| `example` | Consumer unit example |
 
-## 1. Build the image
-
-```sh
-./container/forwardproxy/script/build.sh
-```
-
-The image is tagged `localhost/devenv/forwardproxy:<tag>` where `<tag>` is read
-from the `tag` file (keep it in sync with `Image=` in `forwardproxy.container`).
-The image is a thin Alpine layer that installs **squid** and **heimdal** (kinit)
-from Alpine packages — no Go toolchain, no mise, no downloaded binary. Because the
-packages exist for every Alpine arch, the image now builds on **arm64** too (the
-old kpx-based image was amd64-only). Podman forwards the host's proxy env into the
-build automatically, so no proxy flags are needed.
-
-## 2. Create the dedicated key + encrypted password
-
-Prereq: a curses pinentry. Add `pinentry-curses` to `nix-craft/home/home.nix`
-packages and rebuild — the daemon can't use the tmux/zellij popup wrappers (it
-has no attached session), and the host may have no GUI display (e.g. WSL2). `tmux`
-is also required (already in the dotfiles).
-
-`setup-gpg.sh` builds a separate keyring under `~/.config/forwardproxy/gnupg`
-holding a single **passphrase-protected** proxy key with an encryption subkey,
-writes an agent config with **no caching** (prompts on every proxy start) that
-points at the **Home Manager-installed `pinentry-tmux` wrapper**, and exports the
-public key. (The wrapper itself is no longer copied by this script — it ships from
-`config/forwardproxy/pinentry-tmux` via Home Manager, so run `home-manager switch`
-first; the script errors if it isn't present.) Set `FP_PINENTRY_CURSES` to
-override the real curses pinentry path. Enter a non-empty passphrase when GPG
-asks; the script fails if the dedicated key is left unprotected.
-
-```sh
-./container/forwardproxy/script/setup-gpg.sh
-```
-
-Then encrypt your **domain password** to the dedicated key (piped in, so it never
-lands on disk; `printf` avoids a trailing newline):
-
-```sh
-GH=~/.config/forwardproxy/gnupg
-printf '%s' 'DOMAIN_PASSWORD' | \
-  gpg --homedir "$GH" -e -r 'forwardproxy (proxy secret) <forwardproxy@localhost>' \
-      -o ~/.config/forwardproxy/secret.gpg
-```
-
-## 3. Configure office-only runtime settings
-
-Home Manager installs the Quadlet file, dedicated gpg-agent unit, and the
-office-only systemd drop-in from `config/`. It also installs
-`environment.d/podman.conf`, which sets `PODMAN` to the static podman path under
-`${XDG_DATA_HOME:-$HOME/.local/share}/containers/bin/podman` and points
-`QUADLET_UNIT_DIRS` at `~/.config/containers-quadlet` for the user
-manager/generator environment. The Quadlet unit lives in that dir (not the
-default `~/.config/containers/systemd`) because the static podman installer
-replaces `~/.config/containers` with a symlink to its bundled `etc/containers`.
-Machine-specific values stay outside git in
-`~/.config/forwardproxy/forwardproxy.env`.
-
-On machines/networks where this proxy should run:
-
-```sh
-cp ~/.config/forwardproxy/forwardproxy.env.example ~/.config/forwardproxy/forwardproxy.env
-$EDITOR ~/.config/forwardproxy/forwardproxy.env
-```
-
-Set at least `REALM`, `PRINCIPAL`, and `UPSTREAM_HOST`. The checked-in Quadlet
-defaults to `BIND=127.0.0.1` and `PROXY_ACL=127.0.0.0/8`; widen those only when
-containers or LAN clients must use the proxy.
-
-The generated `forwardproxy.service` is skipped when
-`~/.config/forwardproxy/forwardproxy.env` is absent, or when `UPSTREAM_HOST` does
-not accept a TCP connection on `UPSTREAM_PORT` from the current network. This
-mirrors the shell proxy check: the config can be installed everywhere, but it
-only becomes active in the office environment.
-
-Quadlet (`.container`) support needs **podman >= 4.4** (the systemd generator).
-
-After `home-manager switch`:
-
-```sh
-systemctl --user start forwardproxy-gpg-agent.service forwardproxy.service
-```
-
-To survive reboot/logout without an interactive session:
-
-```sh
-systemctl --user enable forwardproxy-gpg-agent.service forwardproxy.service
-loginctl enable-linger "$USER"   # start user services at boot, before login
-```
-
-No display is needed: the prompt is a terminal pinentry drawn inside a dedicated
-tmux server (see below), so you don't import `DISPLAY` or run a GUI.
-
-### Answering the pinentry prompt
-
-Each ticket origination (≈ once a week, see [Renewal](#renewal--pinentry-frequency))
-the agent must read your key passphrase. Because the agent is a daemon with no
-terminal, a **dedicated tmux server** (its own socket, isolated from your normal
-tmux) holds an idle pane that the prompt is drawn into. The agent's
-`forwardproxy-gpg-agent.service` arms it at start — `ExecStartPost` runs
-`pinentry-tmux arm`, which spawns the server and points the agent's tty at that
-pane (`GPG_TTY` + `gpg-connect-agent updatestartuptty`) — so the pane exists as
-soon as the agent is up, before any prompt. The `pinentry-tmux` pinentry-program
-then draws curses pinentry there (re-arming the server first if it died). Attach
-to answer it, any time:
-
-```sh
-tmux -S "${XDG_RUNTIME_DIR}/forwardproxy/pinentry.tmux.sock" attach
-```
-
-Type the passphrase, and the pane returns to idle (detach with `C-b d`). The
-container's start blocks (up to `TimeoutStartSec=120`) until you do, so attach
-soon after `systemctl --user start forwardproxy.service`. `journalctl --user -u
-forwardproxy-gpg-agent` shows when a prompt is waiting.
-
-## 4. Point everything at it (credential-less)
-
-- **Host shell** — set `HTTP_PROXY=http://127.0.0.1:3128` (+ `HTTPS_PROXY`, keep
-  `NO_PROXY`). This replaces the old `user:password@` URL entirely.
-- **devenv** — `--env HTTP_PROXY=http://host.containers.internal:3128`
-  (+ `HTTPS_PROXY`). No special network needed. If `host.containers.internal`
-  doesn't resolve on your podman, add
-  `--add-host=host.containers.internal:host-gateway`.
-- **Image builds** — pass `HTTP_PROXY=http://127.0.0.1:3128` (or `--network host`)
-  when a build needs the network; no credentials required.
-
-After this, **no plaintext proxy credential exists anywhere on the host** — only
-the gpg-encrypted `secret.gpg`.
-
-## Renewal & pinentry frequency
-
-One pinentry per ticket *origination*. After that the ticket renews silently
-(`kinit -R`, no password) up to the realm's **renewable lifetime** (commonly
-~7 days), so you get roughly **one prompt per week**. If the realm forbids
-renewable tickets, the ticket can't be extended and you'll be prompted again each
-time it expires (~10h) — that's a KDC policy you can't override, and it still
-honors "secret only used to mint a token."
-
-Squid re-reads the credential cache for each upstream authentication, so the
-in-place `kinit -R` renewal is picked up automatically — no proxy restart and no
-dropped connections at renewal time.
-
-## ACL tuning
-
-The tracked default is localhost-only. If containers need the proxy, widen
-`BIND` and `PROXY_ACL` in `~/.config/forwardproxy/forwardproxy.env`, then watch
-`journalctl --user -u forwardproxy` after first use and narrow the ACL to just
-the networks you actually need.
-
-## Troubleshooting
-
-- `forwarded gpg-agent socket not found`: confirm the dedicated agent is up
-  (`systemctl --user status forwardproxy-gpg-agent`) and that it created
-  `${XDG_RUNTIME_DIR}/forwardproxy/S.gpg-agent.extra`.
-- `decryption failed: No secret key`: confirm the dedicated keyring holds the key
-  (`gpg --homedir ~/.config/forwardproxy/gnupg --list-secret-keys`) and that
-  `secret.gpg` was encrypted to *that* key.
-- pinentry never appears: it's drawn in the dedicated tmux server, not your
-  terminal. Attach with `tmux -S "${XDG_RUNTIME_DIR}/forwardproxy/pinentry.tmux.sock"
-  attach`. The socket is created when the agent starts (`ExecStartPost` →
-  `pinentry-tmux arm`); if it's missing, check `journalctl --user -u
-  forwardproxy-gpg-agent` for `pinentry-tmux: required program not found` (tmux /
-  pinentry-curses / gpg-connect-agent not on the unit's `PATH`).
-- `not a tty` / pinentry can't open the tty: restart
-  `forwardproxy-gpg-agent.service` after updating. The unit clears
-  `PINENTRY_USER_DATA` (so tmux/zellij popup routing isn't inherited) and sets
-  `keep-tty`; the wrapper registers the dedicated pane's tty via
-  `updatestartuptty`. Confirm the agent picked up `gpg-agent.conf`
-  (`gpgconf --homedir ~/.config/forwardproxy/gnupg --reload gpg-agent`).
-- `gpg: public key decryption failed: IPC syntax error`: old generated
-  dedicated images may still be running an entrypoint that invokes decrypt with
-  `--batch`, which prevents the expected host-side pinentry path. Rebuild the
-  image and restart the service so decrypt runs with `--no-tty --pinentry-mode
-  ask`. If it still fails, temporarily set `FORWARDPROXY_GPG_DEBUG=1` in
-  `~/.config/forwardproxy/forwardproxy.env`, rebuild/restart, and inspect
-  `journalctl --user -u forwardproxy` for the exact `gpg` status/debug lines.
-- no container logs in `journalctl --user -u forwardproxy`: confirm the
-  generated Quadlet unit includes `--log-driver=journald` after
-  `systemctl --user daemon-reload`.
-- `kinit` fails: check `REALM`/`PRINCIPAL`/`KDC` (or DNS SRV records for the
-  realm), and that the password is correct. `klist` inside the container
-  (`podman exec forwardproxy klist`) shows the current ticket.
-- Upstream `407`/auth failures: confirm `UPSTREAM_HOST` is the proxy's FQDN so
-  Squid requests the right service principal (`HTTP/UPSTREAM_HOST@REALM`), that a
-  ticket exists (`podman exec forwardproxy klist`), and that this Squid was built
-  with Kerberos/GSSAPI (`podman exec forwardproxy squid -v | grep -i negotiate`).
-- Squid config rejected at start: the rendered file is checked with `squid -k
-  parse` before launch; reproduce with `podman exec forwardproxy squid -k parse
-  -f /run/squid.conf` and adjust `resource/squid.conf.template`. If upstream auth
-  silently fails with `auth-no-keytab`, confirm the ticket cache is the type
-  Squid's GSSAPI reads (the container forces `KRB5CCNAME=FILE:/run/krb5cc`).
+`just moon-test` checks and tests the MoonBit module.
+The consumer-side script lives in `bin/forwardproxy-enforce` at the repository root.
+Home Manager installs it into `~/.local/bin`.

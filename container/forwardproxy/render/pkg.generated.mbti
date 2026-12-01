@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ngicks/forwardproxy/render"
+
+// Values
+pub const EXPLICIT_PORT : Int = 21328
+
+pub const HTTPS_INTERCEPT_PORT : Int = 21330
+
+pub const HTTP_INTERCEPT_PORT : Int = 21329
+
+pub fn krb5_conf(realm~ : String, kdc? : String) -> String
+
+pub fn ktutil_addent(String) -> String
+
+pub fn ktutil_write(String) -> String
+
+pub fn nft_ruleset(iface~ : String) -> String
+
+pub fn squid_conf(parent_host~ : String, parent_port~ : Int, principal~ : String, tls_cert~ : String, tls_key~ : String, effective_user~ : String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

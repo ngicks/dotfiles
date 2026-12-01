@@ -101,9 +101,8 @@ moon = "https://github.com/ngicks/mise-moon-backend-plugin#0.0.5"
 "go:github.com/ngicks/run-in-tmux-popup/cmd/run-in-popup" = { version = "0.0.4", install_env = { CGO_ENABLED = "0" } }
 
 ## moon: backend is my own plugin: see [plugins] above.
-## The build runs sandboxed in the quadlet-built image
-## (config/containers-quadlet/moonbit-installer-sandbox.build); the image bakes
-## in no CA bundle, so mount the host's — moon install fetches over TLS.
+## The build runs sandboxed in the moonbit-installer-sandbox image; the image
+## bakes in no CA bundle, so mount the host's — moon install fetches over TLS.
 [tools."moon:https://github.com/ngicks/dotfiles-tool#dotfilesmgr"]
 version = "0.0.3"
 tag_prefix = "dotfilesmgr/v"

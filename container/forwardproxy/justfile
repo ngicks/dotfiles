@@ -1,0 +1,158 @@
+# Build, operate and test the forwardproxy image. The units live in
+# config/quadlet; these recipes only drive them.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+tag := trim(read("tag"))
+image := "localhost/forwardproxy:" + tag
+unit := "forwardproxy.service"
+network := "forwardproxy"
+explicit_proxy := "http://forwardproxy:21328"
+ca_bundle := env("SSL_CERT_FILE", "/etc/ssl/certs/ca-certificates.crt")
+enforce := justfile_directory() / "../../bin/forwardproxy-enforce"
+curl_image := "docker.io/curlimages/curl:8.11.1"
+
+# List the recipes.
+default:
+    @just --list --unsorted
+
+# Build localhost/forwardproxy:<tag>, passing proxy settings and the CA bundle.
+build:
+    podman build \
+      --build-arg HTTP_PROXY="${HTTP_PROXY:-}" \
+      --build-arg HTTPS_PROXY="${HTTPS_PROXY:-}" \
+      --build-arg NO_PROXY="${NO_PROXY:-}" \
+      --build-arg http_proxy="${http_proxy:-${HTTP_PROXY:-}}" \
+      --build-arg https_proxy="${https_proxy:-${HTTPS_PROXY:-}}" \
+      --build-arg no_proxy="${no_proxy:-${NO_PROXY:-}}" \
+      --secret id=cert,src={{ ca_bundle }} \
+      -t {{ image }} -f Containerfile .
+
+# Store the parent URL http://user:password@host:port as the pass-driver secret (driver_opts: key=<gpg key id>[,root=<dir>]).
+secret-create driver_opts="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # The URL comes from stdin, or from a prompt without echo on a terminal.
+    # driver_opts goes to --driver-opts. The pass driver cannot encrypt
+    # without key=<gpg key id>. Without root= it writes the encrypted file to
+    # the current directory and later looks it up relative to the directory
+    # podman runs in, so the unit could not find it; an absolute root= is
+    # stored with the secret.
+    opts={{ quote(driver_opts) }}
+    if [[ ,$opts, != *,key=* ]]; then
+      echo 'usage: just secret-create key=<gpg key id>[,root=<dir>]' >&2
+      gpg --list-secret-keys --keyid-format long >&2 || true
+      exit 1
+    fi
+    if [[ ,$opts, != *,root=* ]]; then
+      root=${PASSWORD_STORE_DIR:-$HOME/.password-store}
+      opts+=",root=$root"
+    else
+      root=${opts#*root=}
+      root=${root%%,*}
+    fi
+    if [[ $root != /* ]]; then
+      echo "root=$root must be an absolute path" >&2
+      exit 1
+    fi
+    mkdir -p -m 0700 "$root"
+    if [ -t 0 ]; then
+      read -r -s -p 'Parent proxy URL (http://user:password@host:port): ' url
+      echo >&2
+    else
+      IFS= read -r url || [ -n "$url" ]
+    fi
+    if [ -z "$url" ]; then
+      echo 'empty URL' >&2
+      exit 1
+    fi
+    printf '%s' "$url" | podman secret create --replace --driver=pass --driver-opts "$opts" forwardproxy-parent -
+    # The pass driver does not fsync. A power loss within the next writeback
+    # interval otherwise leaves an empty .gpg file behind a valid secret entry.
+    sync
+
+# Start the proxy unit.
+start:
+    systemctl --user start {{ unit }}
+
+# Stop the proxy unit.
+stop:
+    systemctl --user stop {{ unit }}
+
+# Show the proxy log; extra arguments go to journalctl (e.g. just logs -f).
+logs *args:
+    journalctl --user -u {{ unit }} --no-pager {{ args }}
+
+# Show the unit state.
+status:
+    systemctl --user status {{ unit }} --no-pager
+
+# Fetch an http and an https URL from the host through the published explicit port.
+test-explicit http_url="http://example.com/" https_url="https://example.com/":
+    curl -fsS -o /dev/null -w 'http  %{http_code}\n' --proxy http://127.0.0.1:21328 {{ quote(http_url) }}
+    curl -fsS -o /dev/null -w 'https %{http_code}\n' --proxy http://127.0.0.1:21328 {{ quote(https_url) }}
+
+# Fetch through the explicit proxy from a container on the forwardproxy network.
+test-explicit-container http_url="http://example.com/" https_url="https://example.com/":
+    @# curl reads only the lower-case http_proxy.
+    podman run --rm --network {{ network }} \
+      -e http_proxy={{ explicit_proxy }} -e https_proxy={{ explicit_proxy }} \
+      -v {{ ca_bundle }}:/etc/ssl/certs/ca-certificates.crt:ro \
+      {{ curl_image }} -fsS -o /dev/null -w 'http  %{http_code}\n' {{ quote(http_url) }}
+    podman run --rm --network {{ network }} \
+      -e http_proxy={{ explicit_proxy }} -e https_proxy={{ explicit_proxy }} \
+      -v {{ ca_bundle }}:/etc/ssl/certs/ca-certificates.crt:ro \
+      {{ curl_image }} -fsS -o /dev/null -w 'https %{http_code}\n' {{ quote(https_url) }}
+
+# Intercept a consumer without proxy settings, then check that only tcp/80 and tcp/443 get out.
+test-transparent http_url="http://example.com/" https_url="https://example.com/" other_tcp_url="http://portquiz.net:8080/":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    name=forwardproxy-test-transparent
+    podman run -d --rm --name "$name" --network {{ network }} \
+      -v {{ ca_bundle }}:/etc/ssl/certs/ca-certificates.crt:ro \
+      {{ curl_image }} sleep infinity >/dev/null
+    trap 'podman rm -f -t 0 "$name" >/dev/null' EXIT
+    {{ quote(enforce) }} apply "$name"
+    # The blocked checks below cannot tell whether the consumer rules exist.
+    # Without the route nothing leaves the consumer, and squid's namespace
+    # drops forwarded traffic. This check looks at the rules directly.
+    state=$({{ quote(enforce) }} status "$name")
+    if [[ $state != *"default via 10.213.28.2"* || $state != *"policy drop"* ]]; then
+      echo "$state" >&2
+      echo "FAIL: route or nftables table missing in the consumer" >&2
+      exit 1
+    fi
+    echo "ok: consumer routes via squid and filters egress"
+    podman exec "$name" curl -fsS -o /dev/null -w 'http  %{http_code}\n' {{ quote(http_url) }}
+    podman exec "$name" curl -fsS -o /dev/null -w 'https %{http_code}\n' {{ quote(https_url) }}
+    expect_blocked() {
+      local what=$1
+      shift
+      if podman exec "$name" "$@" >/dev/null 2>&1; then
+        echo "FAIL: $what got out" >&2
+        exit 1
+      fi
+      echo "ok: $what is blocked"
+    }
+    expect_blocked "tcp to a port other than 80/443" \
+      curl -fsS -m 5 -o /dev/null {{ quote(other_tcp_url) }}
+    expect_blocked "udp/53 to a resolver other than aardvark-dns" \
+      nslookup example.com 1.1.1.1
+    features=$(podman exec "$name" curl -V)
+    if [[ $features == *HTTP3* ]]; then
+      expect_blocked "QUIC (udp/443)" \
+        curl -fsS -m 5 --http3-only -o /dev/null {{ quote(https_url) }}
+    else
+      echo "skip: this curl has no HTTP/3 support"
+    fi
+
+# Resolve an external name inside a consumer; interception depends on it.
+test-dns name="example.com":
+    podman run --rm --network {{ network }} {{ curl_image }} nslookup {{ quote(name) }}
+
+# Check, format-check and test the MoonBit entrypoint.
+moon-test:
+    moon check
+    moon fmt --check
+    moon test

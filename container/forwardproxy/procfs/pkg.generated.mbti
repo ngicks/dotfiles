@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ngicks/forwardproxy/procfs"
+
+// Values
+pub fn is_memory_mount(StringView, StringView) -> Bool
+
+pub fn parse_ipv4(StringView) -> UInt?
+
+pub fn route_iface(StringView, network~ : UInt, prefix~ : Int) -> String?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

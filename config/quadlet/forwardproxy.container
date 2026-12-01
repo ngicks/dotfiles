@@ -1,0 +1,81 @@
+# Squid forward proxy on 127.0.0.1:21328 that authenticates to the corporate
+# parent proxy with Kerberos.
+#
+# The machine-local drop-in forwardproxy.container.d/10-domain.conf in
+# ~/.config/quadlet-env is the on/off switch. With FORWARDPROXY_REALM set, the
+# proxy starts with every graphical login. Without it, ExecCondition= skips
+# the unit before anything touches the secret. See
+# forwardproxy.container.d/10-domain.conf.example.
+#
+# Prerequisites: the image built from container/forwardproxy, and the parent
+# proxy password stored as the pass-driver podman secret forwardproxy-parent.
+[Unit]
+Description=Kerberos forward proxy to the corporate parent proxy
+# podman decrypts the pass-driver secret with gpg, and its pinentry needs the
+# display variables that reach the user manager before graphical-env.target.
+After=graphical-env.target
+
+[Container]
+ContainerName=forwardproxy
+Image=localhost/forwardproxy:1.0.0
+Network=forwardproxy.network:ip=10.213.28.2
+Network=forwardproxy-egress.network
+PublishPort=127.0.0.1:21328:21328
+# The parent URL comes from the podman secret forwardproxy-parent through
+# ExecStartPre= below, not through Secret=. podman copies a Secret= value into
+# the container's static dir under the graphroot: type=mount as
+# userdata/secrets/<name>, type=env inside the OCI bundle userdata/config.json.
+# Both are on persistent disk and survive a power loss. %t is the tmpfs
+# $XDG_RUNTIME_DIR.
+Volume=%t/forwardproxy-parent:/run/secrets/forwardproxy-parent:ro
+Tmpfs=/run/forwardproxy:rw,noexec,nosuid,nodev,mode=0700,size=16m
+AddCapability=NET_ADMIN
+# systemd expands ${SSL_CERT_FILE} from the user manager environment.
+# config/environment.d/90-ssl-cert-file.conf gives it a default there, because
+# a default in this unit's Environment= would override the imported value.
+Volume=${SSL_CERT_FILE}:/etc/ssl/certs/ca-certificates.crt:ro
+# --env without a value copies the variable from the service environment and
+# skips it when unset.
+PodmanArgs=--env FORWARDPROXY_REALM --env FORWARDPROXY_KDC
+LogDriver=journald
+# Squid sends READY=1 once it listens, so the unit becomes active only when
+# the proxy accepts requests and a failed keytab check fails the start.
+Notify=true
+
+[Service]
+# Exit 1 skips the unit without marking it failed on machines without the
+# domain drop-in. ConditionEnvironment= cannot do this because it tests the
+# manager's environment, not this unit's Environment=. The shell keeps an
+# unset variable from logging "Referenced but unset environment variable".
+ExecCondition=/bin/sh -c 'test -n "$${FORWARDPROXY_REALM:-}"'
+# Decrypt the secret into the tmpfs file that Volume= above mounts. It runs
+# after ExecCondition=, so an unconfigured machine never asks for the
+# passphrase. The shell finds podman through $PODMAN, as the generated
+# ExecStart= does, or through the PATH of podman-static-dist's path.env
+# drop-in. systemd itself would search only its compiled-in path. The
+# container keeps its bind mount of the inode after ExecStartPost= unlinks the
+# file; ExecStopPost= covers starts that fail before that.
+ExecStartPre=/bin/sh -c 'umask 077 && exec "$${PODMAN:-podman}" secret inspect --showsecret --format "{{.SecretData}}" forwardproxy-parent > %t/forwardproxy-parent'
+ExecStartPost=/bin/rm -f %t/forwardproxy-parent
+ExecStopPost=/bin/rm -f %t/forwardproxy-parent
+# Keeps the decrypted URL, the keytab and squid's tickets out of swap. The
+# tmpfs pages are charged to this unit's cgroup because ExecStartPre= and the
+# container write them. No MemoryMax= is needed for this to take effect.
+MemorySwapMax=0
+# An unreachable KDC fails the start with exit 1, for example when the machine
+# boots before the network or the VPN is up. The retries back off from 10 s to
+# 5 min and never give up, so the proxy comes up by itself once the KDC
+# answers. Each retry decrypts the secret again. pinentry asks again only when
+# gpg-agent has dropped the cached passphrase.
+Restart=on-failure
+RestartSec=10s
+RestartSteps=5
+RestartMaxDelaySec=5min
+# `forwardproxy run` exits 3 when the KDC rejects the credentials. Each retry
+# would be another failed logon that counts toward the domain lockout.
+RestartPreventExitStatus=3
+# The pinentry prompt for the secret blocks the start until it is answered.
+TimeoutStartSec=300
+
+[Install]
+WantedBy=graphical-env.target

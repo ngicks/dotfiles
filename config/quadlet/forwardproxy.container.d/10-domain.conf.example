@@ -1,0 +1,19 @@
+# Machine-local site settings for forwardproxy.container, and its on/off switch.
+#
+# This drop-in marks the machine as an office machine. With it in place,
+# forwardproxy starts with every graphical login. Without it, the unit is
+# skipped and never touches the secret. Remove the file and run
+# `systemctl --user daemon-reload` to turn the proxy off for this machine.
+#
+# Copy this file to
+#   ~/.config/quadlet-env/forwardproxy.container.d/10-domain.conf
+# set the realm, and run `systemctl --user daemon-reload`. Quadlet merges *.conf
+# drop-ins from every QUADLET_UNIT_DIRS entry and ignores this .example file.
+#
+# The values go to [Service] because ExecCondition= reads FORWARDPROXY_REALM
+# there. The unit passes them into the container with --env.
+[Service]
+Environment=FORWARDPROXY_REALM=EXAMPLE.COM
+# Optional: KDC host for the realm. Kerberos otherwise finds the KDCs through
+# DNS SRV records.
+#Environment=FORWARDPROXY_KDC=kdc.example.com

@@ -1,0 +1,4 @@
+# Ordinary bridge network that gives the forward proxy its default route.
+# forwardproxy.network carries no default route.
+[Network]
+NetworkName=forwardproxy-egress

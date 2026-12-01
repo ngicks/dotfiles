@@ -64,22 +64,23 @@ bounds what works inside:
 ├── build               build scripts for external tools (may be migrated to moonbit)
 │   └── krun            krun (crun but krun enabled)
 ├── config              config files which will be symlinked under ${XDG_CONFIG_HOME:-$HOME/.config}
+│   ├── autostart       XDG autostart entries (import-graphical-env.desktop)
 │   ├── cmdman
-│   ├── containers-quadlet
 │   ├── crabswarm
 │   ├── dotfilesmgr     only .env.example is tracked; real .env is machine-local
-│   ├── environment.d
-│   ├── forwardproxy
+│   ├── environment.d   systemd user manager environment (QUADLET_UNIT_DIRS, SSL_CERT_FILE default)
 │   ├── lazygit
 │   ├── loginscript     source-d from .zshrc
 │   ├── mise
 │   ├── nix
 │   ├── nvim
-│   ├── systemd
+│   ├── quadlet         quadlet units (forwardproxy); in QUADLET_UNIT_DIRS
+│   ├── quadlet-env     only .gitkeep is tracked; not linked; machine-local units and drop-ins go to ~/.config/quadlet-env
+│   ├── systemd         systemd user units (graphical-env.target)
 │   ├── tmux
 │   ├── wezterm
 │   └── zellij
-├── container           container image definitions (e.g. forwardproxy)
+├── container           container image definitions (forwardproxy: squid forward proxy with Kerberos auth to a parent proxy)
 ├── devenv              OCI Image in which LLM can work and related scripts
 ├── devenv_run.sh       runner script for the devenv image which wraps lengthy `podman run` invocation
 ├── homeenv-install.sh  sync current env to dotfiles

@@ -1,0 +1,10 @@
+# Hands the graphical session variables to the systemd user manager, then
+# starts graphical-env.target for the units that wait for them.
+# import-environment skips unset names with a notice and still exits 0.
+[Desktop Entry]
+Type=Application
+Name=Import graphical environment
+Comment=Import the graphical session variables into the systemd user manager
+TryExec=systemctl
+Exec=sh -c "systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE SWAYSOCK SSL_CERT_FILE && systemctl --user start --no-block graphical-env.target"
+NoDisplay=true

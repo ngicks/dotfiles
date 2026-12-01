@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ngicks/forwardproxy/app"
+
+// Values
+pub fn error_message(Error) -> String
+
+pub fn exec(String, Array[String]) -> Unit raise RunError
+
+pub fn exit(Int) -> Unit
+
+pub async fn log(String) -> Unit
+
+pub async fn run() -> Unit
+
+// Errors
+pub(all) suberror CredentialsRejected {
+  CredentialsRejected(String)
+}
+pub impl Show for CredentialsRejected
+
+pub(all) suberror RunError {
+  RunError(String)
+}
+pub impl Show for RunError
+
+// Types and methods
+
+// Type aliases
+
+// Traits

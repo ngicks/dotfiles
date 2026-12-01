@@ -1,0 +1,9 @@
+# Reached once the graphical session variables (DISPLAY, WAYLAND_DISPLAY, ...)
+# are in the user manager environment. Units that open windows, such as a gpg
+# pinentry, order themselves after it and are pulled in through WantedBy=.
+#
+# config/autostart/import-graphical-env.desktop starts it in desktop sessions.
+# config/loginscript/env-post/80_graphical_env.sh starts it where no desktop
+# session runs autostart entries, such as WSLg.
+[Unit]
+Description=Graphical session environment imported into the user manager
