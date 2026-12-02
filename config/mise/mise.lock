@@ -394,7 +394,7 @@ specifiers = ["latest"]
 
 [[tools."npm:@slidev/cli"]]
 version = "53.2.1"
-aube = { path = ".mise/locks/npm-slidev-cli/53.2.1", digest = "sha256:7aaaab5dfb68de13bf38e1ef350b6db53cbc15e8fc7c22c6921ffd78f89161d4" }
+aube = { path = ".mise/locks/npm-slidev-cli/53.2.1", digest = "sha256:b4b114155e82f1219b3d6229a3cf115e708576f6ba4e7e879f803c8f18a33d59" }
 backend = "npm:@slidev/cli"
 specifiers = ["latest"]
 
@@ -414,7 +414,7 @@ specifiers = ["latest"]
 version = "0.39.2"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:f6769b07bc750749a8e21e40a3822c416feb2fa512173d6a24939ea221a640e8" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:a2f43764bb7637edde82b5887dca937b8353dcaa6a405d9ba083efa6362a1da8" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
@@ -423,7 +423,7 @@ python = "3.14"
 version = "2.5.0"
 backend = "pypi:huggingface_hub"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:39bfd55412c12acbab2f8e0c3622161cfded8f987e41a9befb1bc645eefc40dc" }
+uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:26b66f8ecba69b7907f5f47e187eb75135301b45f7a54a8f74864d18fd90e8f8" }
 
 [tools."pypi:huggingface_hub".options]
 python = "3.14"
