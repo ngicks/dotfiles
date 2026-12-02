@@ -414,7 +414,7 @@ specifiers = ["latest"]
 version = "0.39.2"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:eb92eef6d0cd10f0552fb1eed8481e2028561409b5e835bbecb1e4c1cedba1a9" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.39.2~741068e7", digest = "sha256:f6769b07bc750749a8e21e40a3822c416feb2fa512173d6a24939ea221a640e8" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
@@ -423,7 +423,7 @@ python = "3.14"
 version = "2.5.0"
 backend = "pypi:huggingface_hub"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:0f9ad557c7623cc92495c95cc39578d538ce6550524c81c9365c19ce3f438103" }
+uv = { path = ".mise/locks/pypi-huggingface-hub/2.5.0~2b5d816f", digest = "sha256:39bfd55412c12acbab2f8e0c3622161cfded8f987e41a9befb1bc645eefc40dc" }
 
 [tools."pypi:huggingface_hub".options]
 python = "3.14"
