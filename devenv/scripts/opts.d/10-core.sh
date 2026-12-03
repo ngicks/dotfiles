@@ -9,6 +9,7 @@ SSL_CERT_FILE=${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}
 # host does not set.
 passthrough_env=(
   TERM
+  TERM_PROGRAM
   CMDMAN_CMD_ID
 )
 
