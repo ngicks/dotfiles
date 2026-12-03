@@ -4,9 +4,18 @@ set -eCu
 
 SSL_CERT_FILE=${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}
 
+# Host variables handed to the container as they are. The bare `--env VAR`
+# form makes podman read the value itself at run time and skip a variable the
+# host does not set.
+passthrough_env=(
+  TERM
+  CMDMAN_CMD_ID
+)
+
 printf "%s\n" "--env IN_CONTAINER=1"
-printf "%s\n" "--env TERM=${TERM}"
-printf "%s\n" "--env CMDMAN_CMD_ID"
+for name in "${passthrough_env[@]}"; do
+  printf "%s\n" "--env ${name}"
+done
 
 printf "%s\n" "--env SSL_CERT_FILE=${SSL_CERT_FILE}"
 printf "%s\n" "--mount type=bind,src=${SSL_CERT_FILE},dst=/etc/ssl/certs/ca-certificates.crt,ro"
