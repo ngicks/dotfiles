@@ -2,11 +2,7 @@
 
 set -eCu
 
-ro() {
-  if [[ "${DEVENV_READONLY:-}" == "1" ]]; then
-    printf ",ro"
-  fi
-}
+source "$(dirname "$0")/../optlib.sh"
 
 GITREPO_ROOT=${GITREPO_ROOT:-$HOME/gitrepo}
 PNPM_CONFIG_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/pnpm
@@ -28,10 +24,10 @@ mkdir -p "${PNPM_STORE_DIR}" "${PNPM_CONFIG_DIR}" "${NPM_CONFIG_CACHE}" "${NPM_C
 # npmrc is bind-mounted as a file; a missing src fails the whole `podman run`.
 [ -f "${NPM_CONFIG_USERCONFIG}" ] || : > "${NPM_CONFIG_USERCONFIG}"
 
-printf "%s\n" "--env NPM_CONFIG_USERCONFIG=${NPM_CONFIG_USERCONFIG}"
-printf "%s\n" "--mount type=bind,src=${NPM_CONFIG_USERCONFIG},dst=${NPM_CONFIG_USERCONFIG}$(ro)"
-printf "%s\n" "--env NPM_CONFIG_CACHE=${NPM_CONFIG_CACHE}"
-printf "%s\n" "--mount type=bind,src=${NPM_CONFIG_CACHE},dst=${NPM_CONFIG_CACHE}"
+opt --env "NPM_CONFIG_USERCONFIG=${NPM_CONFIG_USERCONFIG}"
+opt_ro --mount "type=bind,src=${NPM_CONFIG_USERCONFIG},dst=${NPM_CONFIG_USERCONFIG}"
+opt --env "NPM_CONFIG_CACHE=${NPM_CONFIG_CACHE}"
+opt --mount "type=bind,src=${NPM_CONFIG_CACHE},dst=${NPM_CONFIG_CACHE}"
 
-printf "%s\n" "--env pnpm_config_store_dir=${PNPM_STORE_DIR}"
-printf "%s\n" "--mount type=bind,src=${PNPM_CONFIG_DIR},dst=/root/.config/pnpm,ro"
+opt --env "pnpm_config_store_dir=${PNPM_STORE_DIR}"
+opt --mount "type=bind,src=${PNPM_CONFIG_DIR},dst=/root/.config/pnpm,ro"

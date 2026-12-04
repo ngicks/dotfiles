@@ -2,10 +2,12 @@
 
 set -eCu
 
-if [ -n "${TZ:-}" ]; then
-  printf "%s\n" "--env TZ=${TZ}"
-fi
+source "$(dirname "$0")/../optlib.sh"
+
+# Bare --env: podman reads the host value on every run, and the cached option
+# list does not pin the value of the run that built it.
+opt --env TZ
 
 if [ -f /etc/localtime ]; then
-  printf "%s\n" "--mount type=bind,src=/etc/localtime,dst=/etc/localtime,ro"
+  opt --mount "type=bind,src=/etc/localtime,dst=/etc/localtime,ro"
 fi

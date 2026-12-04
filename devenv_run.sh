@@ -2,4 +2,7 @@
 
 set -Cue
 
-exec "$(dirname "$0")/devenv/scripts/run.sh" "$@"
+case "$0" in
+  */*) exec "${0%/*}/devenv/scripts/run.sh" "$@" ;;
+  *) exec ./devenv/scripts/run.sh "$@" ;;
+esac

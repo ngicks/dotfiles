@@ -2,6 +2,8 @@
 
 set -eCu
 
+source "$(dirname "$0")/../optlib.sh"
+
 SSL_CERT_FILE=${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}
 
 # Host variables handed to the container as they are. The bare `--env VAR`
@@ -13,19 +15,19 @@ passthrough_env=(
   CMDMAN_CMD_ID
 )
 
-printf "%s\n" "--env IN_CONTAINER=1"
+opt --env "IN_CONTAINER=1"
 for name in "${passthrough_env[@]}"; do
-  printf "%s\n" "--env ${name}"
+  opt --env "${name}"
 done
 
-printf "%s\n" "--env SSL_CERT_FILE=${SSL_CERT_FILE}"
-printf "%s\n" "--mount type=bind,src=${SSL_CERT_FILE},dst=/etc/ssl/certs/ca-certificates.crt,ro"
+opt --env "SSL_CERT_FILE=${SSL_CERT_FILE}"
+opt --mount "type=bind,src=${SSL_CERT_FILE},dst=/etc/ssl/certs/ca-certificates.crt,ro"
 
 # A bind mount with a missing src fails the whole `podman run`; create it.
 env_config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/env
 mkdir -p "${env_config_dir}"
 
-printf "%s\n" "--mount type=bind,src=${env_config_dir},dst=/root/.config/env,ro"
+opt --mount "type=bind,src=${env_config_dir},dst=/root/.config/env,ro"
 
 # Fresh tmpfs regardless of image content: image-layer /tmp already broke
 # once (nix store normalization made it 0555, killing conmon -t inside the
@@ -34,11 +36,11 @@ printf "%s\n" "--mount type=bind,src=${env_config_dir},dst=/root/.config/env,ro"
 # notmpcopyup on every tmpfs: podman otherwise copies the image's directory
 # contents into the fresh tmpfs, which defeats "fresh regardless of image
 # content" and wastes the size budget on whatever the image happens to hold.
-printf "%s\n" "--mount type=tmpfs,dst=/tmp,tmpfs-size=1g,tmpfs-mode=1777,notmpcopyup"
-printf "%s\n" "--mount type=tmpfs,dst=/run,tmpfs-size=64m,tmpfs-mode=0755,notmpcopyup"
+opt --mount "type=tmpfs,dst=/tmp,tmpfs-size=1g,tmpfs-mode=1777,notmpcopyup"
+opt --mount "type=tmpfs,dst=/run,tmpfs-size=64m,tmpfs-mode=0755,notmpcopyup"
 
-printf "%s\n" "--env XDG_RUNTIME_DIR=/run/user/1000/"
-printf "%s\n" "--mount type=tmpfs,dst=/run/user/1000/,tmpfs-size=10m,notmpcopyup"
+opt --env "XDG_RUNTIME_DIR=/run/user/1000/"
+opt --mount "type=tmpfs,dst=/run/user/1000/,tmpfs-size=10m,notmpcopyup"
 
 # Prints the total memory, in bytes, of the system that runs the containers.
 container_host_mem_bytes() {
@@ -83,5 +85,5 @@ if host_mem=$(container_host_mem_bytes) && [[ "${host_mem}" =~ ^[0-9]+$ ]] && ((
 else
   echo "[WARNING]: could not determine container host memory; falling back to --memory ${mem_limit}" >&2
 fi
-printf "%s\n" "--memory ${mem_limit}"
-printf "%s\n" "--memory-swap ${mem_limit}"
+opt --memory "${mem_limit}"
+opt --memory-swap "${mem_limit}"

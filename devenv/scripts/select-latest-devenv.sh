@@ -22,6 +22,9 @@ if ! podman image inspect "${image}" > /dev/null 2>&1; then
   fi
   image=$fallback
   echo "[WARNING]: Fall back image selected: ${image}" >&2
+  printf "%s\n" "${image}"
+  # Tells run-devenv.sh not to cache this selection.
+  exit 3
 fi
 
 printf "%s\n" "${image}"

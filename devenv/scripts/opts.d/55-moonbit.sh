@@ -2,6 +2,8 @@
 
 set -eCu
 
+source "$(dirname "$0")/../optlib.sh"
+
 MOON_HOME=${MOON_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/moonbit}
 
 # Share the host toolchain at the identical path so `_build` artifacts, which
@@ -14,6 +16,6 @@ MOON_HOME=${MOON_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/moonbit}
 # the baked one instead when the host has no install
 # (scripts/homeenv/moonbit-install.sh).
 if [[ -x "${MOON_HOME}/bin/moon" ]]; then
-  printf "%s\n" "--env MOON_HOME=${MOON_HOME}"
-  printf "%s\n" "--mount type=bind,src=${MOON_HOME},dst=${MOON_HOME}"
+  opt --env "MOON_HOME=${MOON_HOME}"
+  opt --mount "type=bind,src=${MOON_HOME},dst=${MOON_HOME}"
 fi

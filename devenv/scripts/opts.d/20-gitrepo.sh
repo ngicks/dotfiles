@@ -2,6 +2,8 @@
 
 set -eCu
 
+source "$(dirname "$0")/../optlib.sh"
+
 # The whole gitrepo tree is mounted into the container at its host path so that
 # package stores under __global_storage and projects under gitrepo can share one
 # filesystem where hardlinks work.
@@ -13,6 +15,6 @@ mkdir -p "${GITREPO_ROOT}"
 # re-derive it from the container's own HOME/crabswarm, and point the
 # container's crabswarm at the mounted tree so `crabswarm git clone`/`list`
 # operate on the same repos as the host.
-printf "%s\n" "--env GITREPO_ROOT=${GITREPO_ROOT}"
-printf "%s\n" "--env CRABSWARM_GIT_REPO_BASE_DIR=${GITREPO_ROOT}"
-printf "%s\n" "--mount type=bind,src=${GITREPO_ROOT},dst=${GITREPO_ROOT}"
+opt --env "GITREPO_ROOT=${GITREPO_ROOT}"
+opt --env "CRABSWARM_GIT_REPO_BASE_DIR=${GITREPO_ROOT}"
+opt --mount "type=bind,src=${GITREPO_ROOT},dst=${GITREPO_ROOT}"
