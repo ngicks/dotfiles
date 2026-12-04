@@ -68,7 +68,7 @@
       "version": ">=0.0.0"
     },
     "indent-blankline.nvim": {
-      "rev": "fbc6d88222b5f75613cb95a22e89aa2f4e318a81",
+      "rev": "241f445e6b6e71880a5c535d450e36d9e85c9f61",
       "src": "https://github.com/lukas-reineke/indent-blankline.nvim",
       "version": ">=0.0.0"
     },
@@ -133,7 +133,7 @@
       "version": ">=0.0.0"
     },
     "nvim-dap-view": {
-      "rev": "61e275e5ed5638f28495273212251d2145065756",
+      "rev": "bfbbea7c5b1ba0a6de2079a8cc56000c09467f0b",
       "src": "https://github.com/igorlfs/nvim-dap-view"
     },
     "nvim-dap-virtual-text": {
@@ -180,7 +180,7 @@
       "version": ">=0.0.0"
     },
     "nvim-web-devicons": {
-      "rev": "0dc0cfb0c6858041174a53c7aa4adaf65e994b3c",
+      "rev": "55ded669f2adc8bbf486a2f1a4c27e25d67f0e5e",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
     "plenary.nvim": {
@@ -194,7 +194,7 @@
       "version": ">=0.0.0"
     },
     "render-markdown.nvim": {
-      "rev": "640a3ec6d538bad17c328be373c7cad0293d9589",
+      "rev": "b3d6a251f7755a7095e637db387e2b8eb6964ca7",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim",
       "version": ">=0.0.0"
     },
