@@ -2,6 +2,8 @@
 
 set -eCu
 
+source "$(dirname "$0")/../optlib.sh"
+
 if [[ "${DEVENV_GPU:-}" != "1" ]]; then
   exit 0
 fi
@@ -11,7 +13,7 @@ fi
 # the container. It also covers WSL2 (/dev/dxg-backed) hosts with the toolkit
 # installed, so no raw-device fallback is provided.
 if grep -qs "nvidia.com" /etc/cdi/*.yaml /etc/cdi/*.json /run/cdi/*.yaml /run/cdi/*.json 2>/dev/null; then
-  printf "%s\n" "--device nvidia.com/gpu=all"
+  opt --device "nvidia.com/gpu=all"
   exit 0
 fi
 

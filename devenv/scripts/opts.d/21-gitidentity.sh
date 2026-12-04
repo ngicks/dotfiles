@@ -2,6 +2,8 @@
 
 set -eCu
 
+source "$(dirname "$0")/../optlib.sh"
+
 # Paired with the daily-update task that caches `user.name`/`user.email` from
 # the host into this directory, so git in the container commits as the host user
 # without the identity being baked into the image.
@@ -17,4 +19,4 @@ git_identity_dir=${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/git
 
 mkdir -p "${git_identity_dir}"
 
-printf "%s\n" "--mount type=bind,src=${git_identity_dir},dst=/root/.config/git,ro"
+opt --mount "type=bind,src=${git_identity_dir},dst=/root/.config/git,ro"

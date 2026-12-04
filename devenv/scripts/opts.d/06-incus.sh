@@ -2,6 +2,8 @@
 
 set -eCu
 
+source "$(dirname "$0")/../optlib.sh"
+
 # Forward the host incus daemon socket and client config into the container so
 # the in-container `incus` CLI drives the host incusd. Opt in with DEVENV_INCUS=1.
 INCUS_SOCKET=${INCUS_SOCKET:-${INCUS_DIR:-/var/lib/incus}/unix.socket}
@@ -19,5 +21,5 @@ fi
 mkdir -p "${INCUS_CONFIG_DIR}"
 
 # Forward the unix domain socket as-is (same path inside the container).
-printf "%s\n" "--mount type=bind,src=${INCUS_SOCKET},dst=${INCUS_SOCKET}"
-printf "%s\n" "--mount type=bind,src=${INCUS_CONFIG_DIR},dst=/root/.config/incus"
+opt --mount "type=bind,src=${INCUS_SOCKET},dst=${INCUS_SOCKET}"
+opt --mount "type=bind,src=${INCUS_CONFIG_DIR},dst=/root/.config/incus"
