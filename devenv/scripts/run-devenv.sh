@@ -115,6 +115,15 @@ cache_file_path() {
     # ${!name+=} keeps an unset variable apart from an empty one.
     key+="${name}${!name+=}${!name-}"$'\n'
   done
+  # opts.sh and the opts.d scripts ask these tools for paths and fall back to
+  # well-known ones when a tool is missing (e.g. during `mise up`). Presence
+  # is part of the key so a fallback answer is not served to a caller that
+  # has the tool.
+  for name in crabswarm pnpm uv; do
+    if type -P "${name}" >/dev/null; then
+      key+="${name}"$'\n'
+    fi
+  done
   local sum
   sum=$(cksum <<<"${key}")
   printf '%s\n' "${devenv_cache_dir}/${sum%% *}.sh"
