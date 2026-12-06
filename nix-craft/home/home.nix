@@ -175,6 +175,7 @@ in
     age            # Encryption tool
     nerdctl        # containerd CLI
     skopeo         # OCI/container image inspection and copy
+    oras           # OCI registry client for arbitrary artifacts
 
     # Git Tools
     gh                     # GitHub CLI
