@@ -299,9 +299,9 @@ backend = "go:github.com/ngicks/cmdman/cmd/cmdman"
 specifiers = ["0.1.2"]
 
 [[tools."go:github.com/ngicks/crabswarm/cmd/crabswarm"]]
-version = "0.2.2"
+version = "0.2.3"
 backend = "go:github.com/ngicks/crabswarm/cmd/crabswarm"
-specifiers = ["0.2.2"]
+specifiers = ["0.2.3"]
 
 [[tools."go:github.com/ngicks/dotfiles-tool/podman-static-dist/cmd/podman-static-dist"]]
 version = "0.0.8"
