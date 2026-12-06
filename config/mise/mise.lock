@@ -387,31 +387,31 @@ specifiers = ["latest"]
 
 [[tools."npm:@marp-team/marp-cli"]]
 version = "4.5.1"
-aube = { path = ".mise/locks/npm-marp-team-marp-cli/4.5.1", digest = "sha256:4a85c129f28abb89c9c1aed502a5b13d26824addf2a4c012295368b8b84e8ae0" }
+aube = { path = ".mise/locks/npm-marp-team-marp-cli/4.5.1", digest = "sha256:f7b67347f35c955dad6d5203a41374fbaafb9643ff2260b754891d43dfb30ad5" }
 backend = "npm:@marp-team/marp-cli"
 specifiers = ["latest"]
 
 [[tools."npm:@mermaid-lint/cli"]]
 version = "0.53.1"
-aube = { path = ".mise/locks/npm-mermaid-lint-cli/0.53.1", digest = "sha256:db773af215366f53cc7a355d3b5d0f634cf2e1b0c4a56fc20d4bb4c393578d7b" }
+aube = { path = ".mise/locks/npm-mermaid-lint-cli/0.53.1", digest = "sha256:3bbb276bb52d6859ae7366e4490c51966559fd6c9d8b4fb1c86febd60d646a24" }
 backend = "npm:@mermaid-lint/cli"
 specifiers = ["latest"]
 
 [[tools."npm:@slidev/cli"]]
 version = "53.2.1"
-aube = { path = ".mise/locks/npm-slidev-cli/53.2.1", digest = "sha256:b3bab8cb5077dc6342a5c0447355f4056ce8689b4e9514c83a980a837c8e959b" }
+aube = { path = ".mise/locks/npm-slidev-cli/53.2.1", digest = "sha256:df1520be4a60319b36a0268e1c7cac7a2868d3595fe0aadb426167f3e1b50be4" }
 backend = "npm:@slidev/cli"
 specifiers = ["latest"]
 
 [[tools."npm:difit"]]
 version = "5.0.12"
-aube = { path = ".mise/locks/npm-difit/5.0.12", digest = "sha256:5ce9c925efe7771ac63fc794d1867b1b90505e54aae09b71eb7530c308a1566e" }
+aube = { path = ".mise/locks/npm-difit/5.0.12", digest = "sha256:3c1e89ed2b65280f7efdf480a3c3845901d70fa3e28b44bdb5277aa1b3f8887b" }
 backend = "npm:difit"
 specifiers = ["latest"]
 
 [[tools."npm:zenn-cli"]]
 version = "0.5.18"
-aube = { path = ".mise/locks/npm-zenn-cli/0.5.18", digest = "sha256:d9bb1975d9d69d3f6b0695aeca617943a674b44af1585a9156315e4d0a7cefe9" }
+aube = { path = ".mise/locks/npm-zenn-cli/0.5.18", digest = "sha256:9cabc53bc4c6f4fa849c74d3149e48d86de2cf60d25bd716fa22b2dd343a2444" }
 backend = "npm:zenn-cli"
 specifiers = ["latest"]
 
@@ -419,7 +419,7 @@ specifiers = ["latest"]
 version = "0.39.4"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.4~741068e7", digest = "sha256:d2e023c738c7336d1d58b7dab28592ccfc9a04a15c4a00c98398cc0beb01ea97" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.39.4~741068e7", digest = "sha256:8d1786ad353517e871df563f70943cf35b2c4d6d3dd5477a229e4d52cbf3ef1c" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
@@ -428,7 +428,7 @@ python = "3.14"
 version = "2.6.0"
 backend = "pypi:huggingface_hub"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-huggingface-hub/2.6.0~2b5d816f", digest = "sha256:8265ba3979f3b768029f5c8248f5a364b65dfaf05ce77f74ec55394ca15eae57" }
+uv = { path = ".mise/locks/pypi-huggingface-hub/2.6.0~2b5d816f", digest = "sha256:d815da433d88b37d2a99693aec633c745c4f85118d9f2281c4b1355bea275e3f" }
 
 [tools."pypi:huggingface_hub".options]
 python = "3.14"
