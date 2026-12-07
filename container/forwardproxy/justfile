@@ -105,7 +105,7 @@ test-explicit-container http_url="http://example.com/" https_url="https://exampl
       -v {{ ca_bundle }}:/etc/ssl/certs/ca-certificates.crt:ro \
       {{ curl_image }} -fsS -o /dev/null -w 'https %{http_code}\n' {{ quote(https_url) }}
 
-# Intercept a consumer without proxy settings, then check that only tcp/80 and tcp/443 get out.
+# Intercept a consumer without proxy settings, then check that only tcp/80, tcp/443 and QUIC get out.
 test-transparent http_url="http://example.com/" https_url="https://example.com/" other_tcp_url="http://portquiz.net:8080/":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -119,7 +119,7 @@ test-transparent http_url="http://example.com/" https_url="https://example.com/"
     {{ quote(enforce) }} apply "$name"
     # The blocked checks below cannot tell whether the consumer rules exist.
     # Without the route nothing leaves the consumer, and squid's namespace
-    # drops forwarded traffic. This check looks at the rules directly.
+    # rejects forwarded traffic. This check looks at the rules directly.
     state=$({{ quote(enforce) }} status "$name")
     if [[ $state != *"default via 10.213.28.2"* || $state != *"policy drop"* ]]; then
       echo "$state" >&2
@@ -144,8 +144,10 @@ test-transparent http_url="http://example.com/" https_url="https://example.com/"
       nslookup example.com 1.1.1.1
     features=$(podman exec "$name" curl -V)
     if [[ $features == *HTTP3* ]]; then
-      expect_blocked "QUIC (udp/443)" \
-        curl -fsS -m 5 --http3-only -o /dev/null {{ quote(https_url) }}
+      # QUIC bypasses squid and the parent proxy, so a network that blocks
+      # direct UDP fails this check without anything being wrong here.
+      podman exec "$name" curl -fsS -m 10 --http3-only -o /dev/null -w 'http3 %{http_code}\n' {{ quote(https_url) }} ||
+        echo "warn: QUIC (udp/443) did not get out; the network may block direct UDP"
     else
       echo "skip: this curl has no HTTP/3 support"
     fi

@@ -90,8 +90,21 @@ The container tests are `test-explicit-container`, `test-transparent` and `test-
   The consumer reaches only the proxy and DNS.
 - A transparent consumer joins the network `forwardproxy`.
   `forwardproxy-enforce apply <container-or-pod>` runs after every start.
-  The command routes the consumer's traffic to squid and drops everything except tcp/80, tcp/443 and DNS.
+  The command routes the consumer's traffic to the squid container and blocks every other destination except DNS.
+  The squid container intercepts tcp/80 and tcp/443, forwards udp/443 and rejects everything else.
 - A consumer can combine both modes.
+- A container started with `podman run` becomes a transparent consumer through an OCI hook.
+  The hook runs `forwardproxy-enforce hook` at the `createRuntime` stage.
+  The rules are in place before the workload starts, and a failed hook aborts the start.
+- The devenv container is a transparent consumer while `forwardproxy.service` starts or runs.
+  `devenv/scripts/run-devenv.sh` asks systemd for the unit state on every run.
+  It then generates the hook directory under `$XDG_RUNTIME_DIR/dotfiles/devenv/oci-hooks`.
+  The hook runs `bin/forwardproxy-enforce` of this repository.
+  It adds `--hooks-dir`, `--network forwardproxy` and `--http-proxy=false` to the podman command.
+  The devenv container then reaches only DNS and, through squid, tcp/80 and tcp/443.
+  ssh and `host.containers.internal` do not work there.
+- `forwardproxy-enforce apply` skips a target that already carries the current route and rules.
+  `forwardproxy-enforce status` exits 1 when a target lacks them.
 
 `example/example-consumer.container` shows a consumer unit with both modes.
 The parent proxy may inspect TLS.
@@ -266,12 +279,20 @@ Nothing touches the host's firewall.
 - The route and the nftables rules of a consumer vanish when the consumer restarts.
   A consumer unit runs `forwardproxy-enforce apply` in `ExecStartPost=`.
   A consumer restarted by hand needs the command again.
+  A consumer started with the OCI hook gets the rules on every start.
+- `--hooks-dir` replaces podman's default hook directories.
+  `run-devenv.sh` passes the default directories that exist again.
 - Squid does not speak HTTP/3.
-  `forwardproxy-enforce` drops all consumer UDP except DNS.
-  Clients then fall back from QUIC to TCP.
+  The squid container forwards consumer QUIC on udp/443 to the egress network and masquerades it.
+  QUIC therefore bypasses squid: it does not use the parent proxy, squid does not log it, and squid does not check its destination.
+  A network that blocks direct UDP drops QUIC silently, and clients fall back to TCP after a timeout.
+- The squid container rejects all other forwarded traffic with an ICMP error.
+  Its `forward` chain is the single place that decides what leaves besides tcp/80 and tcp/443.
+  `Sysctl=net.ipv4.ip_forward=1` in the unit enables the forwarding.
 - Consumers on the `forwardproxy` network have no egress while the proxy is down.
   That includes machines without the domain drop-in.
-- `forwardproxy-enforce` needs `ip`, `nft` and `nsenter` on the host.
+- `forwardproxy-enforce` needs `ip`, `nft`, `nsenter` and `cksum` on the host.
+  The script marks applied rules with a table comment, which old nftables and kernel versions do not support.
 - A switch reconfigures squid.
   Squid closes and reopens its listening ports, and new connections are refused for a few milliseconds.
   Connections that are open keep the route they started with.
