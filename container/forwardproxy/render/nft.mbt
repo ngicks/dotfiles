@@ -3,8 +3,7 @@
 ///
 /// `iface` is the interface on the forwardproxy network. Consumers route all
 /// traffic to it; tcp/80 and tcp/443 are redirected to squid's interception
-/// ports, and udp/443 is forwarded to the other interfaces. Forwarding needs
-/// net.ipv4.ip_forward=1 in this namespace. The ruleset first deletes its own table so that loading it again
+/// ports. The ruleset first deletes its own table so that loading it again
 /// replaces the rules in one transaction.
 pub fn nft_ruleset(iface~ : String) -> String {
   let ports = "{ \{HTTP_INTERCEPT_PORT}, \{HTTPS_INTERCEPT_PORT} }"
@@ -30,22 +29,13 @@ pub fn nft_ruleset(iface~ : String) -> String {
     $|		tcp dport \{ports} drop
     $|	}
     $|
-    $|	# Consumers send all their traffic here, and this chain is the only
-    $|	# place that decides what leaves besides tcp/80 and tcp/443. Squid
-    $|	# does not speak HTTP/3, so QUIC is forwarded past it. Everything else
-    $|	# is rejected instead of dropped: the ICMP error fails a client at
-    $|	# once, where a drop would make it wait for a timeout.
+    $|	# Consumers send all their traffic here and do not filter it by port,
+    $|	# so this chain is the only place that decides what leaves besides
+    $|	# tcp/80 and tcp/443. Nothing does: squid cannot proxy anything else,
+    $|	# and forwarding would send it past squid through the egress network.
+    $|	# That includes QUIC on udp/443; clients fall back to TCP.
     $|	chain forward {
     $|		type filter hook forward priority filter; policy drop;
-    $|		ct state established,related accept
-    $|		iifname "\{iface}" oifname != "\{iface}" udp dport 443 accept
-    $|		iifname "\{iface}" reject with icmp type admin-prohibited
-    $|	}
-    $|
-    $|	# Hosts beyond this container have no route back to the consumers.
-    $|	chain postrouting {
-    $|		type nat hook postrouting priority srcnat; policy accept;
-    $|		iifname "\{iface}" oifname != "\{iface}" masquerade
     $|	}
     $|}
     $|

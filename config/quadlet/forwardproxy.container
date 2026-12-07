@@ -40,10 +40,6 @@ GlobalArgs=--transient-store
 Secret=forwardproxy-parent,type=env,target=FORWARDPROXY_PARENT_URL
 Tmpfs=/run/forwardproxy:rw,noexec,nosuid,nodev,mode=0700,size=16m
 AddCapability=NET_ADMIN
-# The container forwards consumer QUIC (udp/443) to the egress network. Its
-# nftables rules reject every other forwarded packet. /proc/sys is read-only
-# inside the container, so the entrypoint cannot set this.
-Sysctl=net.ipv4.ip_forward=1
 # systemd expands ${SSL_CERT_FILE} from the user manager environment.
 # config/environment.d/90-ssl-cert-file.conf gives it a default there, because
 # a default in this unit's Environment= would override the imported value.

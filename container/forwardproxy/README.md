@@ -91,7 +91,7 @@ The container tests are `test-explicit-container`, `test-transparent` and `test-
 - A transparent consumer joins the network `forwardproxy`.
   `forwardproxy-enforce apply <container-or-pod>` runs after every start.
   The command routes the consumer's traffic to the squid container and blocks every other destination except DNS.
-  The squid container intercepts tcp/80 and tcp/443, forwards udp/443 and rejects everything else.
+  The squid container intercepts tcp/80 and tcp/443 and drops everything else.
 - A consumer can combine both modes.
 - A container started with `podman run` becomes a transparent consumer through an OCI hook.
   The hook runs `forwardproxy-enforce hook` at the `createRuntime` stage.
@@ -283,12 +283,11 @@ Nothing touches the host's firewall.
 - `--hooks-dir` replaces podman's default hook directories.
   `run-devenv.sh` passes the default directories that exist again.
 - Squid does not speak HTTP/3.
-  The squid container forwards consumer QUIC on udp/443 to the egress network and masquerades it.
-  QUIC therefore bypasses squid: it does not use the parent proxy, squid does not log it, and squid does not check its destination.
-  A network that blocks direct UDP drops QUIC silently, and clients fall back to TCP after a timeout.
-- The squid container rejects all other forwarded traffic with an ICMP error.
-  Its `forward` chain is the single place that decides what leaves besides tcp/80 and tcp/443.
-  `Sysctl=net.ipv4.ip_forward=1` in the unit enables the forwarding.
+  The squid container drops consumer QUIC on udp/443 together with all other UDP except DNS.
+  Clients then fall back from QUIC to TCP.
+- Consumers do not filter their egress by port.
+  The `forward` chain of the squid container is the single place that decides what leaves besides tcp/80 and tcp/443, and it forwards nothing.
+  Forwarded traffic would leave through the egress network without passing squid.
 - Consumers on the `forwardproxy` network have no egress while the proxy is down.
   That includes machines without the domain drop-in.
 - `forwardproxy-enforce` needs `ip`, `nft`, `nsenter` and `cksum` on the host.
