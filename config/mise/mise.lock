@@ -3,37 +3,37 @@
 lockfile_version = 4
 
 [[tools."aqua:anomalyco/opencode"]]
-version = "2.4.5"
+version = "2.4.6"
 backend = "aqua:anomalyco/opencode"
 specifiers = ["latest"]
 
 [tools."aqua:anomalyco/opencode"."platforms.linux-arm64"]
-checksum = "sha256:d9728b00903624972871c9c19d5c66a1851f8499d532c93666acf5a465454a5e"
-url = "https://opencode.ai/files/bin/2.4.5/opencode-linux-arm64.tar.gz"
+checksum = "sha256:80cc40d5e38bdd55b70582cb640b94a2f66d336868d3683d1265304119df65b1"
+url = "https://opencode.ai/files/bin/2.4.6/opencode-linux-arm64.tar.gz"
 
 [tools."aqua:anomalyco/opencode"."platforms.linux-arm64-musl"]
-checksum = "sha256:d9728b00903624972871c9c19d5c66a1851f8499d532c93666acf5a465454a5e"
-url = "https://opencode.ai/files/bin/2.4.5/opencode-linux-arm64.tar.gz"
+checksum = "sha256:80cc40d5e38bdd55b70582cb640b94a2f66d336868d3683d1265304119df65b1"
+url = "https://opencode.ai/files/bin/2.4.6/opencode-linux-arm64.tar.gz"
 
 [tools."aqua:anomalyco/opencode"."platforms.linux-x64"]
-checksum = "blake3:ac354015f2e0a14c4d98c4b6db7660d2e5254f2f6df20584f09a1c633e430419"
-url = "https://opencode.ai/files/bin/2.4.5/opencode-linux-x64.tar.gz"
+checksum = "blake3:68f221dcc5595d789429c1f816e6928bdbfb90362ac4accdaabae866cc7c4afb"
+url = "https://opencode.ai/files/bin/2.4.6/opencode-linux-x64.tar.gz"
 
 [tools."aqua:anomalyco/opencode"."platforms.linux-x64-musl"]
-checksum = "sha256:51a439e5522d4dd05c2ac8e97cf3cfddeffdc3d4116f644acb901741d940fdff"
-url = "https://opencode.ai/files/bin/2.4.5/opencode-linux-x64.tar.gz"
+checksum = "sha256:fea03236fe825c9fcdebe879dc227d88031580656769fb38742ccdd7cce90fa9"
+url = "https://opencode.ai/files/bin/2.4.6/opencode-linux-x64.tar.gz"
 
 [tools."aqua:anomalyco/opencode"."platforms.macos-arm64"]
-checksum = "sha256:97077ee772f5ec5f6a5ab9c8365b1022c3fe83368f4aec83d38eb544dfb3400e"
-url = "https://opencode.ai/files/bin/2.4.5/opencode-darwin-arm64.zip"
+checksum = "sha256:95a6c89aa5e6a73ba96ce74ac991c2a9069e15dee55b06abc3ef0b8c8bcc952e"
+url = "https://opencode.ai/files/bin/2.4.6/opencode-darwin-arm64.zip"
 
 [tools."aqua:anomalyco/opencode"."platforms.macos-x64"]
-checksum = "sha256:22dd67fc7d02acae1e9d0a3241fc39212aad43357bfee97bd2344f8da2bf1c86"
-url = "https://opencode.ai/files/bin/2.4.5/opencode-darwin-x64.zip"
+checksum = "sha256:ecf2329ac511fa2f70931035a0e978c599d0c5691bcc6151275af1899c727129"
+url = "https://opencode.ai/files/bin/2.4.6/opencode-darwin-x64.zip"
 
 [tools."aqua:anomalyco/opencode"."platforms.windows-x64"]
-checksum = "sha256:81c16317fe4edc8cdc550219b059cf57baa585bbf63c0233700add9eefe04c20"
-url = "https://opencode.ai/files/bin/2.4.5/opencode-windows-x64.zip"
+checksum = "sha256:a7419f73dc9c4ec0f12ab13573d13d425346a9ea04dcb6abadda99d9eaf2bfad"
+url = "https://opencode.ai/files/bin/2.4.6/opencode-windows-x64.zip"
 
 [[tools."aqua:helm/chart-releaser"]]
 version = "1.10.1"
@@ -116,50 +116,50 @@ url = "https://github.com/helm/chart-testing/releases/download/v3.15.0/chart-tes
 url_api = "https://api.github.com/repos/helm/chart-testing/releases/assets/614959708"
 
 [[tools."aqua:openai/codex"]]
-version = "0.174.0"
+version = "0.175.0"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools."aqua:openai/codex"."platforms.linux-arm64"]
-checksum = "sha256:9f1bb312a958178ac3e08a1cadb39a9f1a7eaa8db49de69108e53c4500a5e90a"
+checksum = "sha256:6eae104bf6fe9db0ab2549bd24153433e3cd85072a8f9a608de4071d49992c98"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/830022359"
+url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/853220444"
 
 [tools."aqua:openai/codex"."platforms.linux-arm64-musl"]
-checksum = "sha256:9f1bb312a958178ac3e08a1cadb39a9f1a7eaa8db49de69108e53c4500a5e90a"
+checksum = "sha256:6eae104bf6fe9db0ab2549bd24153433e3cd85072a8f9a608de4071d49992c98"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/830022359"
+url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/853220444"
 
 [tools."aqua:openai/codex"."platforms.linux-x64"]
-checksum = "sha256:c354d08714521549f1b7f68de00c1eceab1672ef621f421e803ba056a7a51013"
-url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/830027365"
+checksum = "sha256:b9ee41b79c26c8317001828fc6dd4ea30b38c8b191ec53ae8d56bf3148672281"
+url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/853223576"
 
 [tools."aqua:openai/codex"."platforms.linux-x64-musl"]
-checksum = "sha256:c354d08714521549f1b7f68de00c1eceab1672ef621f421e803ba056a7a51013"
+checksum = "sha256:b9ee41b79c26c8317001828fc6dd4ea30b38c8b191ec53ae8d56bf3148672281"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/830027365"
+url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/853223576"
 
 [tools."aqua:openai/codex"."platforms.macos-arm64"]
-checksum = "sha256:60613f4f92d319ffc3065b8c07bb1339069eaec7b8e29050c69aed1f59224ef5"
+checksum = "sha256:b945d88aa513c6eaa7bb8cacf8e81622e87653e72b205babacd8962362000915"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/830019825"
+url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/853218482"
 
 [tools."aqua:openai/codex"."platforms.macos-x64"]
-checksum = "sha256:e42d50f29bdc504ea98813f3057a03a56b806b1ad972a389b27bd86a528bfa2b"
+checksum = "sha256:a90885a085ac952293f87ce98e521948bf9cdb2482e003a76bc64a862e67932c"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/830024340"
+url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/853221697"
 
 [tools."aqua:openai/codex"."platforms.windows-x64"]
-checksum = "sha256:046e192bf216ee99937a2fbfec376446a1aa3fc4983099e5f7b2f037c76b7bee"
+checksum = "sha256:d573b2f9ccf380d05a1628b2e17c991230e7efa7064c6899c98653c019a51886"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-x86_64-pc-windows-msvc.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/830025974"
+url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-x86_64-pc-windows-msvc.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/853222770"
 
 [[tools."cargo:tree-sitter-cli"]]
 version = "0.27.2"
@@ -218,7 +218,7 @@ url_api = "https://api.github.com/repos/gastownhall/beads/releases/assets/708951
 provenance = "github-attestations"
 
 [[tools."github:microsoft/waza"]]
-version = "0.42.2"
+version = "0.42.3"
 backend = "github:microsoft/waza"
 specifiers = ["latest"]
 
@@ -227,45 +227,45 @@ matching_regex = "^waza-(linux|darwin|windows)-"
 version_prefix = "v"
 
 [tools."github:microsoft/waza"."platforms.linux-arm64"]
-checksum = "sha256:7dc99af564460e7bab9268a14076f7dd35084850db39accfd067e16da5f181c3"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.2/waza-linux-arm64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/819879303"
+checksum = "sha256:d8fcb99986f82670e3f8b9c8a118b1a3fd39ddc45c22b9342b289ca286f3bd81"
+url = "https://github.com/microsoft/waza/releases/download/v0.42.3/waza-linux-arm64"
+url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/847989335"
 provenance = "github-attestations"
 
 [tools."github:microsoft/waza"."platforms.linux-arm64-musl"]
-checksum = "sha256:7dc99af564460e7bab9268a14076f7dd35084850db39accfd067e16da5f181c3"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.2/waza-linux-arm64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/819879303"
+checksum = "sha256:d8fcb99986f82670e3f8b9c8a118b1a3fd39ddc45c22b9342b289ca286f3bd81"
+url = "https://github.com/microsoft/waza/releases/download/v0.42.3/waza-linux-arm64"
+url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/847989335"
 provenance = "github-attestations"
 
 [tools."github:microsoft/waza"."platforms.linux-x64"]
-checksum = "sha256:c44b0f43a7385f822f33a26f92b437f073705b1dfe7173c7157b5de2235e47dd"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.2/waza-linux-amd64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/819879224"
+checksum = "sha256:3b9b4bbd954654162a049f02061350626ef03824b9b6eba134f0ab5433081938"
+url = "https://github.com/microsoft/waza/releases/download/v0.42.3/waza-linux-amd64"
+url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/847989276"
 provenance = "github-attestations"
 
 [tools."github:microsoft/waza"."platforms.linux-x64-musl"]
-checksum = "sha256:c44b0f43a7385f822f33a26f92b437f073705b1dfe7173c7157b5de2235e47dd"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.2/waza-linux-amd64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/819879224"
+checksum = "sha256:3b9b4bbd954654162a049f02061350626ef03824b9b6eba134f0ab5433081938"
+url = "https://github.com/microsoft/waza/releases/download/v0.42.3/waza-linux-amd64"
+url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/847989276"
 provenance = "github-attestations"
 
 [tools."github:microsoft/waza"."platforms.macos-arm64"]
-checksum = "sha256:d36f11cc3fd6fbfb9cfa3f50f342024f5fd2149d179245c64756260d1bf0de8a"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.2/waza-darwin-arm64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/819879174"
+checksum = "sha256:59c5af59b2e10285df96b845293bf88e939db7755cdb3b01532de95973be4edb"
+url = "https://github.com/microsoft/waza/releases/download/v0.42.3/waza-darwin-arm64"
+url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/847989239"
 provenance = "github-attestations"
 
 [tools."github:microsoft/waza"."platforms.macos-x64"]
-checksum = "sha256:87f161c362e79d7af24715480052db3b3af77e0ab6f133021571321d0e69ebb9"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.2/waza-darwin-amd64"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/819879144"
+checksum = "sha256:4c90baf2fb412e5b42d09993b6185eb5e305d3b7c8fac6ce474e7ea2ee2c2a4a"
+url = "https://github.com/microsoft/waza/releases/download/v0.42.3/waza-darwin-amd64"
+url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/847989208"
 provenance = "github-attestations"
 
 [tools."github:microsoft/waza"."platforms.windows-x64"]
-checksum = "sha256:8ca9c3acd2f4069101ee5d52176172fdb11551735e9b75101953d912d52df6d8"
-url = "https://github.com/microsoft/waza/releases/download/v0.42.2/waza-windows-amd64.exe"
-url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/819879661"
+checksum = "sha256:0817e6336e4f3ddad83352ed0965b4aa7ed642f9258d84bb6ad2a4929077d3e9"
+url = "https://github.com/microsoft/waza/releases/download/v0.42.3/waza-windows-amd64.exe"
+url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/847989610"
 provenance = "github-attestations"
 
 [[tools."go:github.com/chrishrb/go-grip"]]
@@ -334,43 +334,43 @@ backend = "go:golang.org/x/pkgsite/cmd/pkgsite"
 specifiers = ["latest"]
 
 [[tools.hk]]
-version = "2.15.0"
+version = "2.16.0"
 backend = "packslip:github.com/jdx/hk"
 specifiers = ["latest"]
 
 [tools.hk."platforms.linux-arm64"]
-checksum = "sha256:5f438dbaee53997ae8caa388efb01f1e45ff41325672d4b9f5a061dfb8d4ed7b"
-url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:9085cf9a8eaaf9b29044490c61f496042fda8d154520c738e169d98b1f04bdd1"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-arm64-musl"]
-checksum = "sha256:c49f8155a33ebb8829b3a7ccedf518bbe8ceb420074640e478bf0441dbb92839"
-url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-aarch64-unknown-linux-musl.tar.gz"
+checksum = "sha256:70d743e389f82e235af8a82ce6713fd476df2cf1e87f3f9205e3766bc916e2c2"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-x64"]
-checksum = "sha256:9fb1a9b2466442cce5b3c57db3550a4a248c0566f2ba7ca4a31aa39fb23e1f08"
-url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:d6c0cc24138dadf16ac63f815316db3a7d596868f49b6ac11cde2f7c9add1a33"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-x64-musl"]
-checksum = "sha256:f841b63ba59ae6e89eb425052c0cae6d6c7226f0e1ae209993b0d74701063ad3"
-url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-x86_64-unknown-linux-musl.tar.gz"
+checksum = "sha256:07c6788856b0edac082560da781104e12352521b3d020e5cde52cf40306ccd43"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.macos-arm64"]
-checksum = "sha256:129615f1d6eaa9d181e0cd34f792b4993aa381523f7187096cc51d757d883e5e"
-url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:490bf2fe9746f50843066825d7b3e0d0cd66b7d9f84d3bcba74fb3d66e271aaf"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.windows-x64"]
-checksum = "sha256:e0b0d9a7b95077800dcad75c46bcf29358c0ea908c9ebe151abac7b9a0cf97e9"
-url = "https://github.com/jdx/hk/releases/download/v2.15.0/hk-x86_64-pc-windows-msvc.zip"
+checksum = "sha256:5b2f5ec85f960d9c25ee066a54b18351fa92e46cb6ed46f4fad21d68caa10bd0"
+url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
@@ -416,10 +416,10 @@ backend = "npm:zenn-cli"
 specifiers = ["latest"]
 
 [[tools."pypi:apm-cli"]]
-version = "0.39.4"
+version = "0.40.0"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.39.4~741068e7", digest = "sha256:cf419d77a0eef3a723b8eb3591c37c3f5dc9b90ed599550a77ae3af62fd1cbfd" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.40.0~741068e7", digest = "sha256:ee6dacb4b7f67cfcb502a02a7422d63ed117fcf231dbe8511a00981f1c1dce6d" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
