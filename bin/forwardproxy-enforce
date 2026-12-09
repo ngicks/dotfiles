@@ -1,22 +1,16 @@
 #!/usr/bin/env bash
 #
 # forwardproxy-enforce apply|remove|status <container-or-pod>...
-# forwardproxy-enforce hook
 #
 # Routes the egress of podman containers or pods on the forwardproxy network
-# through the forwardproxy squid container and drops everything else. That
-# container intercepts tcp/80 and tcp/443 with squid and decides what else it
-# forwards.
+# through the forwardproxy squid and drops everything else. Squid intercepts
+# the tcp/80 and tcp/443 that arrive this way.
 #
 # The routes and nftables rules live in the target's network namespace and
-# vanish when it restarts. `apply` leaves a namespace that already carries the
-# current rules untouched, so it suits a quadlet ExecStartPost=. The rules are
-# installed from outside with the host's ip and nft; the target needs no
-# capabilities, and without CAP_NET_ADMIN it cannot undo them.
-#
-# `hook` is `apply` for an OCI createRuntime hook. It reads the container state
-# from stdin, so the rules are in place before the workload starts, and a
-# failure aborts the start. `status` exits 1 when a target lacks the rules.
+# vanish when it restarts. `apply` is idempotent, so it suits a quadlet
+# ExecStartPost=. The rules are installed from outside with the host's ip and
+# nft; the target needs no capabilities, and without CAP_NET_ADMIN it cannot
+# undo them.
 
 set -euo pipefail
 
@@ -28,7 +22,6 @@ readonly TABLE=forwardproxy
 
 usage() {
   echo "usage: forwardproxy-enforce apply|remove|status <container-or-pod>..." >&2
-  echo "       forwardproxy-enforce hook < oci-container-state.json" >&2
   exit "${1:-2}"
 }
 
@@ -44,7 +37,7 @@ find_tool() {
     command -v "$name"
     return
   fi
-  for dir in /usr/sbin /sbin /usr/local/sbin /usr/bin "${HOME:-}/.nix-profile/bin" /nix/var/nix/profiles/default/bin; do
+  for dir in /usr/sbin /sbin /usr/local/sbin /usr/bin "$HOME/.nix-profile/bin" /nix/var/nix/profiles/default/bin; do
     if [ -x "$dir/$name" ]; then
       echo "$dir/$name"
       return
@@ -55,12 +48,11 @@ find_tool() {
 
 # Run a command in the network namespace of process $1 with host binaries.
 # Rootless podman owns that namespace through its user namespace, which
-# `podman unshare` enters. An OCI hook already runs inside that user
-# namespace, and PODMAN is empty there.
+# `podman unshare` enters.
 in_netns() {
   local pid=$1
   shift
-  if [ -z "$PODMAN" ] || [ "$(id -u)" -eq 0 ]; then
+  if [ "$(id -u)" -eq 0 ]; then
     "$NSENTER" -t "$pid" -n -- "$@"
   else
     "$PODMAN" unshare "$NSENTER" -t "$pid" -n -- "$@"
@@ -85,96 +77,37 @@ netns_pid() {
 # themselves, and replies to inbound connections pass as established.
 # Outgoing ICMP needs no rule: errors about accepted flows are related, and
 # path MTU discovery depends on incoming ICMP, which is not filtered.
-# All IPv6 except loopback falls to the drop policy, and so does everything
-# on-link except DNS and the proxy: the host's bridge address and other
-# consumers stay out of reach.
-rules() {
+# All IPv6 except loopback falls to the drop policy, and so does all UDP
+# except DNS, including QUIC on udp/443.
+ruleset() {
   cat <<EOF
+table inet $TABLE {}
+delete table inet $TABLE
+table inet $TABLE {
 	chain output {
 		type filter hook output priority filter; policy drop;
 		oifname "lo" accept
 		ct state established,related accept
 		ip daddr $DNS_IP meta l4proto { tcp, udp } th dport 53 accept
 		ip daddr $SQUID_IP tcp dport $EXPLICIT_PORT accept
-		# Anything the route sends to the squid container. Its nftables
-		# rules decide what gets further; a port filter here would be a
-		# second copy of that policy.
-		rt ip nexthop $SQUID_IP accept
+		# tcp/80 and tcp/443 only when the route sends them to squid,
+		# which redirects them into its interception ports.
+		rt ip nexthop $SQUID_IP tcp dport { 80, 443 } accept
 	}
-EOF
-}
-
-# Sets STAMP, the table comment that identifies this version of the rules.
-# A checksum instead of a comparison with `nft list` output: nft prints rules
-# in its own normalized form, which differs between nft versions.
-set_stamp() {
-  local sum
-  sum=$(rules | "$CKSUM")
-  STAMP="forwardproxy-enforce ${sum%% *}"
-  readonly STAMP
-}
-
-ruleset() {
-  cat <<EOF
-table inet $TABLE {}
-delete table inet $TABLE
-table inet $TABLE {
-	comment "$STAMP"
-$(rules)
 }
 EOF
 }
 
-# Succeeds when the namespace of process $1 has the default route through
-# squid as its only default route and the table of this version of the rules.
-is_applied() {
-  local pid=$1 route table
-  route=$(in_netns "$pid" "$IP" -4 route show default)
-  case "$route" in
-  *$'\n'*) return 1 ;;
-  "default via $SQUID_IP "*) ;;
-  *) return 1 ;;
-  esac
-  table=$(in_netns "$pid" "$NFT" list table inet "$TABLE" 2>/dev/null) || return 1
-  case "$table" in
-  *"comment \"$STAMP\""*) ;;
-  *) return 1 ;;
-  esac
-}
-
-apply_pid() {
-  local target=$1 pid=$2 addrs
+apply() {
+  local target=$1 pid addrs
+  pid=$(netns_pid "$target")
   addrs=$(in_netns "$pid" "$IP" -4 -o addr show to "$SUBNET")
   [ -n "$addrs" ] || die "$target is not attached to the forwardproxy network ($SUBNET)"
   addrs=$(in_netns "$pid" "$IP" -4 -o addr show to "$SQUID_IP/32")
   [ -z "$addrs" ] || die "$target holds $SQUID_IP; refusing to enforce on the proxy itself"
-  if is_applied "$pid"; then
-    echo "forwardproxy-enforce: already applied to $target"
-    return
-  fi
   in_netns "$pid" "$IP" route replace default via "$SQUID_IP"
   ruleset | in_netns "$pid" "$NFT" -f -
   echo "forwardproxy-enforce: applied to $target"
-}
-
-apply() {
-  apply_pid "$1" "$(netns_pid "$1")"
-}
-
-# The state arrives as JSON on stdin. Bash patterns instead of jq: the hook
-# must not depend on a tool the host may lack. podman is not asked for the
-# pid either, because it holds the container's lock while the hook runs.
-hook() {
-  local state pid id=unknown
-  state=$(cat)
-  [[ $state =~ \"pid\"[[:space:]]*:[[:space:]]*([0-9]+) ]] ||
-    die "no pid in the container state on stdin"
-  pid=${BASH_REMATCH[1]}
-  [ "$pid" -gt 0 ] || die "the container state on stdin has pid 0"
-  if [[ $state =~ \"id\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]]; then
-    id=${BASH_REMATCH[1]}
-  fi
-  apply_pid "container $id" "$pid"
 }
 
 remove() {
@@ -193,43 +126,27 @@ status() {
   in_netns "$pid" "$IP" -4 route show default
   in_netns "$pid" "$NFT" list table inet "$TABLE" 2>/dev/null ||
     echo "table inet $TABLE is not loaded"
-  if is_applied "$pid"; then
-    echo "applied"
-  else
-    echo "not applied"
-    STATUS=1
-  fi
 }
 
 main() {
-  local action=${1:-} target
-  case "$action" in
-  apply | remove | status) [ $# -ge 2 ] || usage ;;
-  hook) [ $# -eq 1 ] || usage ;;
+  case "${1:-}" in
+  apply | remove | status) ;;
   -h | --help | help) usage 0 ;;
   *) usage ;;
   esac
+  [ $# -ge 2 ] || usage
+  local action=$1 target
   shift
 
-  PODMAN=""
-  [ "$action" = hook ] || PODMAN=$(find_tool podman)
+  PODMAN=$(find_tool podman)
   NSENTER=$(find_tool nsenter)
   IP=$(find_tool ip)
   NFT=$(find_tool nft)
-  CKSUM=$(find_tool cksum)
-  readonly PODMAN NSENTER IP NFT CKSUM
-  set_stamp
+  readonly PODMAN NSENTER IP NFT
 
-  if [ "$action" = hook ]; then
-    hook
-    return
-  fi
-
-  STATUS=0
   for target in "$@"; do
     "$action" "$target"
   done
-  return "$STATUS"
 }
 
 main "$@"

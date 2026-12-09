@@ -29,11 +29,8 @@ pub fn nft_ruleset(iface~ : String) -> String {
     $|		tcp dport \{ports} drop
     $|	}
     $|
-    $|	# Consumers send all their traffic here and do not filter it by port,
-    $|	# so this chain is the only place that decides what leaves besides
-    $|	# tcp/80 and tcp/443. Nothing does: squid cannot proxy anything else,
-    $|	# and forwarding would send it past squid through the egress network.
-    $|	# That includes QUIC on udp/443; clients fall back to TCP.
+    $|	# Consumers send all their traffic here. Forwarding it would let
+    $|	# anything besides tcp/80 and tcp/443 leave through the egress network.
     $|	chain forward {
     $|		type filter hook forward priority filter; policy drop;
     $|	}

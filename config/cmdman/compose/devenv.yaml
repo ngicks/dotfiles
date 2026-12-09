@@ -4,6 +4,13 @@ env:
   - CODEX_NETWORK=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-codex
   - CODEX_VOLUME=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-codex
   - OPENCODE_NETWORK=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-opencode
+  # The alias= names below. devenv/scripts/run-devenv.sh appends them to
+  # NO_PROXY while the forward proxy is in use: squid is not on these networks
+  # and cannot resolve the names.
+  # The aliases are per network (alias=), not --network-alias: that option
+  # would also register them on the forwardproxy network, which every project
+  # shares, and a client could then reach another project's server.
+  - DEVENV_NO_PROXY=claude-server,opencode-server
   - CRABSWARM_CLAUDE_MCP_SERVER=http://claude-server:47300/mcp
   - CRABSWARM_CODEX_APP_SERVER=unix:///tmp/codex-daemon-0/app-server.sock
   - CRABSWARM_OPENCODE_SERVER=http://opencode-server:4096
@@ -27,8 +34,7 @@ commands:
       - >-
         --name $${CMDMAN_CMD_NAME}
         --replace
-        --network ${CLAUDE_NETWORK}
-        --network-alias claude-server
+        --network ${CLAUDE_NETWORK}:alias=claude-server
       - -lc
       - exec crabswarm mcp --transport http --listen 0.0.0.0:47300
     env:
@@ -154,8 +160,7 @@ commands:
       - >-
         --name $${CMDMAN_CMD_NAME}
         --replace
-        --network ${OPENCODE_NETWORK}
-        --network-alias opencode-server
+        --network ${OPENCODE_NETWORK}:alias=opencode-server
       - -lc
       - |
         crabswarm util supervised --name crabswarm-mcp-shared \
