@@ -22,12 +22,14 @@ commands:
     args:
       - nvim
     tty: true
+    log_driver: none
   shell:
     args:
       - $HOME/.nix-profile/bin/zsh
       - -l
     stop_signal: SIGHUP
     tty: true
+    log_driver: none
   claude-server:
     args:
       - $HOME/.dotfiles/devenv_run.sh
@@ -70,6 +72,7 @@ commands:
       # Must stay longer than podman's --time so podman, not cmdman, performs the SIGKILL.
       stop_grace_period: 120s
     tty: true
+    log_driver: none
   claude:
     args:
       - $HOME/.dotfiles/devenv_run.sh
@@ -95,6 +98,7 @@ commands:
     scale: 3
     <<: *stop_container
     tty: true
+    log_driver: none
   codex-server:
     args:
       - $HOME/.dotfiles/devenv_run.sh
@@ -141,6 +145,7 @@ commands:
           on_error: continue
     <<: *stop_container
     tty: true
+    log_driver: none
   codex:
     args:
       - $HOME/.dotfiles/devenv_run.sh
@@ -154,6 +159,7 @@ commands:
     scale: 3
     <<: *stop_container
     tty: true
+    log_driver: none
   opencode-server:
     args:
       - $HOME/.dotfiles/devenv_run.sh
@@ -174,6 +180,7 @@ commands:
       - *network_hook
     <<: *stop_container
     tty: true
+    log_driver: none
   opencode:
     args:
       - $HOME/.dotfiles/devenv_run.sh
@@ -193,6 +200,7 @@ commands:
     scale: 3
     <<: *stop_container
     tty: true
+    log_driver: none
 mux:
   layouts:
     - name: default
