@@ -2,39 +2,6 @@
 
 lockfile_version = 4
 
-[[tools."aqua:anomalyco/opencode"]]
-version = "2.4.6"
-backend = "aqua:anomalyco/opencode"
-specifiers = ["latest"]
-
-[tools."aqua:anomalyco/opencode"."platforms.linux-arm64"]
-checksum = "sha256:80cc40d5e38bdd55b70582cb640b94a2f66d336868d3683d1265304119df65b1"
-url = "https://opencode.ai/files/bin/2.4.6/opencode-linux-arm64.tar.gz"
-
-[tools."aqua:anomalyco/opencode"."platforms.linux-arm64-musl"]
-checksum = "sha256:80cc40d5e38bdd55b70582cb640b94a2f66d336868d3683d1265304119df65b1"
-url = "https://opencode.ai/files/bin/2.4.6/opencode-linux-arm64.tar.gz"
-
-[tools."aqua:anomalyco/opencode"."platforms.linux-x64"]
-checksum = "blake3:68f221dcc5595d789429c1f816e6928bdbfb90362ac4accdaabae866cc7c4afb"
-url = "https://opencode.ai/files/bin/2.4.6/opencode-linux-x64.tar.gz"
-
-[tools."aqua:anomalyco/opencode"."platforms.linux-x64-musl"]
-checksum = "sha256:fea03236fe825c9fcdebe879dc227d88031580656769fb38742ccdd7cce90fa9"
-url = "https://opencode.ai/files/bin/2.4.6/opencode-linux-x64.tar.gz"
-
-[tools."aqua:anomalyco/opencode"."platforms.macos-arm64"]
-checksum = "sha256:95a6c89aa5e6a73ba96ce74ac991c2a9069e15dee55b06abc3ef0b8c8bcc952e"
-url = "https://opencode.ai/files/bin/2.4.6/opencode-darwin-arm64.zip"
-
-[tools."aqua:anomalyco/opencode"."platforms.macos-x64"]
-checksum = "sha256:ecf2329ac511fa2f70931035a0e978c599d0c5691bcc6151275af1899c727129"
-url = "https://opencode.ai/files/bin/2.4.6/opencode-darwin-x64.zip"
-
-[tools."aqua:anomalyco/opencode"."platforms.windows-x64"]
-checksum = "sha256:a7419f73dc9c4ec0f12ab13573d13d425346a9ea04dcb6abadda99d9eaf2bfad"
-url = "https://opencode.ai/files/bin/2.4.6/opencode-windows-x64.zip"
-
 [[tools."aqua:helm/chart-releaser"]]
 version = "1.10.1"
 backend = "aqua:helm/chart-releaser"

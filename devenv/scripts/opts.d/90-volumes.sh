@@ -33,9 +33,6 @@ mount_volume claude-config /root/.config/claude
 # them and the files collide. Keep sessions/ private to each container.
 opt --mount "type=tmpfs,dst=/root/.config/claude/sessions,tmpfs-size=64m,notmpcopyup"
 mount_volume gemini-config /root/.gemini
-mount_volume opencode-config /root/.config/opencode
-mount_volume opencode-data /root/.local/share/opencode
-mount_volume opencode-state /root/.local/state/opencode
 mount_volume codex-config /root/.codex
 # codex hardcodes <CODEX_HOME>/logs_2.sqlite and its WAL churn burns the
 # SSD-backed volume; ensure-podman-volume.sh symlinks it under logs-ram.

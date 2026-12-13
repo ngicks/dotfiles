@@ -29,7 +29,7 @@ _apm-run() {
   rm -rf ./.agents ./.claude ./.codex
 
   if [ ! -e ./.bare ]; then
-    apm "$@" -t codex,claude,opencode &&
+    apm "$@" -t codex,claude &&
       apm compile -t codex
     return $?
   fi
@@ -64,10 +64,10 @@ _apm-run() {
       # `apm update` has no --root. The bare root already mirrors the project
       # (apm.yml, apm_modules/, apm.lock.yaml), so run it there and pull the
       # refreshed lock back into the default branch.
-      (cd .. && apm "$@" -t codex,claude,opencode) &&
+      (cd .. && apm "$@" -t codex,claude) &&
         cp ../apm.lock.yaml ./apm.lock.yaml || exit 1
     else
-      apm "$@" -t codex,claude,opencode --root .. &&
+      apm "$@" -t codex,claude --root .. &&
         cp ../apm.lock.yaml ./apm.lock.yaml || exit 1
     fi
     cd .. &&

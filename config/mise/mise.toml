@@ -40,7 +40,6 @@ moon = "https://github.com/ngicks/mise-moon-backend-plugin#0.0.5"
 # LLM stuff
 ## cli tools
 "aqua:openai/codex" = "latest"
-"aqua:anomalyco/opencode" = "latest"
 "github:microsoft/waza" = { version = "latest", version_prefix = "v", matching_regex = "^waza-(linux|darwin|windows)-", bin = "waza" }
 # python pins a mise-managed interpreter under MISE_DATA_DIR. Without it, mise
 # binds the venv to the first python on PATH (the nix profile), whose path

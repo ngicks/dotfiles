@@ -3,17 +3,15 @@ env:
   - CLAUDE_NETWORK=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-claude
   - CODEX_NETWORK=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-codex
   - CODEX_VOLUME=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-codex
-  - OPENCODE_NETWORK=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-opencode
   # The alias= names below. devenv/scripts/run-devenv.sh appends them to
   # NO_PROXY while the forward proxy is in use: squid is not on these networks
   # and cannot resolve the names.
   # The aliases are per network (alias=), not --network-alias: that option
   # would also register them on the forwardproxy network, which every project
   # shares, and a client could then reach another project's server.
-  - DEVENV_NO_PROXY=claude-server,opencode-server
+  - DEVENV_NO_PROXY=claude-server
   - CRABSWARM_CLAUDE_MCP_SERVER=http://claude-server:47300/mcp
   - CRABSWARM_CODEX_APP_SERVER=unix:///tmp/codex-daemon-0/app-server.sock
-  - CRABSWARM_OPENCODE_SERVER=http://opencode-server:4096
 env_file:
   - path: .devenv.env
     required: false
@@ -160,47 +158,6 @@ commands:
     <<: *stop_container
     tty: true
     log_driver: none
-  opencode-server:
-    args:
-      - $HOME/.dotfiles/devenv_run.sh
-      - >-
-        --name $${CMDMAN_CMD_NAME}
-        --replace
-        --network ${OPENCODE_NETWORK}:alias=opencode-server
-      - -lc
-      - |
-        crabswarm util supervised --name crabswarm-mcp-shared \
-          --poll http://127.0.0.1:47300/mcp --poll-status 400 --poll-interval 500ms --poll-retries 500 \
-          -- crabswarm mcp --transport http --listen 0.0.0.0:47300 \
-          && exec opencode serve --hostname 0.0.0.0 --port 4096
-    env:
-      - DEVENV_NETWORK=${OPENCODE_NETWORK}
-    env_file: *agent_env_file
-    hooks:
-      - *network_hook
-    <<: *stop_container
-    tty: true
-    log_driver: none
-  opencode:
-    args:
-      - $HOME/.dotfiles/devenv_run.sh
-      - >- 
-        --name $${CMDMAN_CMD_NAME}
-        --replace
-        --network ${OPENCODE_NETWORK}
-        --env CRABSWARM_OPENCODE_SERVER
-      - -lc
-      - |
-        crabswarm util poll wait "$$CRABSWARM_OPENCODE_SERVER/global/health" --interval 500ms --retries 500 \
-          && opencode attach "$$CRABSWARM_OPENCODE_SERVER"
-    env_file: *agent_env_file
-    after:
-      opencode-server:
-        condition: running
-    scale: 3
-    <<: *stop_container
-    tty: true
-    log_driver: none
 mux:
   layouts:
     - name: default
@@ -243,18 +200,6 @@ mux:
               - shell
           - command: codex
             focus: true
-    - name: opencode-focused
-      root:
-        dir: h
-        splits: [50%, 50%]
-        panes:
-          - dir: v
-            splits: [1, 20%]
-            panes:
-              - nvim
-              - shell
-          - command: opencode
-            focus: true
     - name: claude-focused-portrait
       root:
         dir: v
@@ -273,18 +218,6 @@ mux:
         splits: [50%, 50%]
         panes:
           - command: codex
-            focus: true
-          - dir: h
-            splits: [1, 20%]
-            panes:
-              - nvim
-              - shell
-    - name: opencode-focused-portrait
-      root:
-        dir: v
-        splits: [50%, 50%]
-        panes:
-          - command: opencode
             focus: true
           - dir: h
             splits: [1, 20%]
@@ -333,48 +266,30 @@ mux:
             scale: 2
           - command: codex
             scale: 3
-    - name: opencode-3col
-      root:
-        dir: h
-        splits: [1, 1, 1]
-        panes:
-          - command: opencode
-            scale: 1
-            focus: true
-          - command: opencode
-            scale: 2
-          - command: opencode
-            scale: 3
     - name: all-agents
       root:
         dir: h
         splits: [1, 1, 1]
         panes:
           - dir: v
-            splits: [1, 1, 1]
+            splits: [1, 1]
             panes:
               - command: claude
                 scale: 1
                 focus: true
               - command: codex
                 scale: 1
-              - command: opencode
-                scale: 1
           - dir: v
-            splits: [1, 1, 1]
+            splits: [1, 1]
             panes:
               - command: claude
                 scale: 2
               - command: codex
                 scale: 2
-              - command: opencode
-                scale: 2
           - dir: v
-            splits: [1, 1, 1]
+            splits: [1, 1]
             panes:
               - command: claude
                 scale: 3
               - command: codex
-                scale: 3
-              - command: opencode
                 scale: 3
