@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "zenn-cli": "0.5.18"
+    "zenn-cli": "0.5.20"
   }
 }
