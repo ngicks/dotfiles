@@ -133,6 +133,27 @@ version = "0.27.2"
 backend = "cargo:tree-sitter-cli"
 specifiers = ["latest"]
 
+[[tools."github:bootc-dev/bcvk"]]
+version = "0.22.0"
+backend = "github:bootc-dev/bcvk"
+specifiers = ["latest"]
+
+[tools."github:bootc-dev/bcvk".options]
+matching_regex = '^bcvk-x86_64-unknown-linux-gnu\.tar\.gz$'
+version_prefix = "v"
+
+[tools."github:bootc-dev/bcvk"."platforms.linux-x64"]
+checksum = "sha256:eb72198c0d36fab75bfcadbb6794a87afa6f496a4da6b1b34d27728243fa6474"
+url = "https://github.com/bootc-dev/bcvk/releases/download/v0.22.0/bcvk-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/bootc-dev/bcvk/releases/assets/679531310"
+provenance = "github-attestations"
+
+[tools."github:bootc-dev/bcvk"."platforms.linux-x64-musl"]
+checksum = "sha256:eb72198c0d36fab75bfcadbb6794a87afa6f496a4da6b1b34d27728243fa6474"
+url = "https://github.com/bootc-dev/bcvk/releases/download/v0.22.0/bcvk-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/bootc-dev/bcvk/releases/assets/679531310"
+provenance = "github-attestations"
+
 [[tools."github:gastownhall/beads"]]
 version = "1.4.0"
 backend = "github:gastownhall/beads"

@@ -74,6 +74,10 @@ moon = "https://github.com/ngicks/mise-moon-backend-plugin#0.0.5"
 # Git hooks (jdx/hk, registry maps to aqua:jdx/hk)
 "hk" = "latest"
 
+# bootc
+## bcvk: not packaged in nixpkgs or crates.io; upstream releases a linux/x64 binary only.
+"github:bootc-dev/bcvk" = { version = "latest", version_prefix = "v", matching_regex = "^bcvk-x86_64-unknown-linux-gnu\\.tar\\.gz$", rename_exe = "bcvk", os = ["linux/x64"] }
+
 # Helm
 "aqua:helm/chart-releaser" = "latest"
 "aqua:helm/chart-testing" = "latest"
