@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@slidev/cli": "53.2.1"
+    "@mermaid-lint/cli": "0.78.1"
   }
 }
