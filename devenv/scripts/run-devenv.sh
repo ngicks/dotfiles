@@ -179,7 +179,7 @@ set_forwardproxy_opts() {
   # Names that must bypass the proxy: squid cannot resolve the aliases of the
   # caller's own podman networks, and it is not a member of them.
   # DEVENV_NO_PROXY carries those aliases, comma-separated (see
-  # config/cmdman/compose/devenv.yaml), because only the caller knows them.
+  # config/pman/compose/devenv.yaml), because only the caller knows them.
   local no_proxy_list=${NO_PROXY:-${no_proxy:-}}
   local host
   local IFS=,
@@ -232,7 +232,7 @@ build_cache_text() {
 write_cache() {
   local cache=$1
   mkdir -p "${devenv_cache_dir}"
-  # Several runners start at once under cmdman; rename keeps a reader from
+  # Several runners start at once under pman; rename keeps a reader from
   # sourcing a half-written file.
   local tmp
   tmp=$(mktemp "${devenv_cache_dir}/tmp.XXXXXX")

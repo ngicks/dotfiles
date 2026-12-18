@@ -12,7 +12,7 @@ let
     # Key the dump by zsh version + a hash of the effective fpath instead of a
     # single global ~/.zcompdump. The same $HOME is shared by multiple zsh
     # environments with different fpath values (apt/system zsh in a normal tmux
-    # pane, Nix/home-manager zsh in a cmdman devenv mux, nested container
+    # pane, Nix/home-manager zsh in a pman devenv mux, nested container
     # shells). `compinit -C` trusts whatever dump it finds regardless of which
     # fpath produced it, so a shell whose fpath lacks a function file still
     # tries to autoload it and fails with e.g.

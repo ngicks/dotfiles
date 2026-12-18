@@ -20,7 +20,7 @@ mkdir -p "$out_dir"
 specs=(
   # cobra-backed (`<tool> completion zsh`)
   "bd|completion zsh"
-  "cmdman|completion zsh"
+  "pman|completion zsh"
   "crabswarm|completion zsh"
   "git-bug|completion zsh"
   "golangci-lint|completion zsh"
@@ -39,7 +39,7 @@ specs=(
 # This script runs late in `homeup` (homeenv-upgrade.sh), in a shell whose PATH
 # was fixed at startup: `mise activate` injected the *then-active* install dirs
 # (e.g. .../installs/<tool>/<old-ver>/bin). Earlier in the same run, `mise up`
-# may have upgraded a fast-moving tool (cmdman, the "rapidly-evolving prototype")
+# may have upgraded a fast-moving tool (pman, the "rapidly-evolving prototype")
 # and `mise prune -y` then DELETED that old version's dir. The stale PATH entry
 # now dangles, so a plain `command -v` reports the freshly-updated tool as absent.
 #

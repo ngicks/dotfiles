@@ -65,7 +65,6 @@ bounds what works inside:
 │   └── krun            krun (crun but krun enabled)
 ├── config              config files which will be symlinked under ${XDG_CONFIG_HOME:-$HOME/.config}
 │   ├── autostart       XDG autostart entries (import-graphical-env.desktop)
-│   ├── cmdman
 │   ├── crabswarm
 │   ├── dotfilesmgr     only .env.example is tracked; real .env is machine-local
 │   ├── environment.d   systemd user manager environment (QUADLET_UNIT_DIRS, SSL_CERT_FILE default)
@@ -74,6 +73,7 @@ bounds what works inside:
 │   ├── mise
 │   ├── nix
 │   ├── nvim
+│   ├── pman
 │   ├── quadlet         quadlet units (forwardproxy); in QUADLET_UNIT_DIRS
 │   ├── quadlet-env     only .gitkeep is tracked; not linked; machine-local units and drop-ins go to ~/.config/quadlet-env
 │   ├── systemd         systemd user units (graphical-env.target)

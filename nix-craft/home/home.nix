@@ -118,7 +118,7 @@ in
 
   imports = [
     ./devenv-core.nix
-    ./cmdman
+    ./pman
     ./crabswarm
     ./dotfilesmgr
     ./fzf

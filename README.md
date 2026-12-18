@@ -100,8 +100,6 @@ You may define `SYSTEM_PKG_UPDATE_NOT_ALLOWED=1` there to skip system package ma
 
 - autostart
   - XDG autostart entries. `import-graphical-env.desktop` imports the graphical session variables into the systemd user manager and starts `graphical-env.target`.
-- cmdman
-  - my own daemonizor tool: https://github.com/ngicks/cmdman
 - crabswarm
   - my own swis army knife utilities: https://github.com/ngicks/crabswarm
 - dotfilesmgr
@@ -117,6 +115,8 @@ You may define `SYSTEM_PKG_UPDATE_NOT_ALLOWED=1` there to skip system package ma
 - nix
 - nvim
   - neovim, a TUI editor: https://neovim.io/
+- pman
+  - my own daemonizor tool: https://github.com/ngicks/pman
 - quadlet
   - Quadlet units, e.g. the forward proxy built from `./container/forwardproxy`. `./config/environment.d/75-podman.conf` adds `~/.config/quadlet` to `QUADLET_UNIT_DIRS`.
 - quadlet-env

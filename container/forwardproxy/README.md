@@ -98,7 +98,7 @@ The container tests are `test-explicit-container`, `test-transparent` and `test-
   `NO_PROXY` and `no_proxy` get the host's value, `localhost`, `127.0.0.1`, `::1`, `forwardproxy` and the comma-separated names in `DEVENV_NO_PROXY`.
   `DEVENV_NO_PROXY` lists DNS aliases of other podman networks the container joins.
   Squid is not a member of those networks and cannot resolve their aliases.
-  `config/cmdman/compose/devenv.yaml` sets it to the aliases of its server containers.
+  `config/pman/compose/devenv.yaml` sets it to the aliases of its server containers.
   A devenv container that joins no other network reaches only the proxy and DNS.
 
 `example/example-consumer.container` shows a consumer unit with both modes.

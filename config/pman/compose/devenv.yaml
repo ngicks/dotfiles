@@ -1,8 +1,8 @@
 name: devenv
 env:
-  - CLAUDE_NETWORK=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-claude
-  - CODEX_NETWORK=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-codex
-  - CODEX_VOLUME=${CMDMAN_COMPOSE_WORK_DIR_HASH}-${CMDMAN_COMPOSE_PROJECT}-codex
+  - CLAUDE_NETWORK=${PMAN_COMPOSE_WORK_DIR_HASH}-${PMAN_COMPOSE_PROJECT}-claude
+  - CODEX_NETWORK=${PMAN_COMPOSE_WORK_DIR_HASH}-${PMAN_COMPOSE_PROJECT}-codex
+  - CODEX_VOLUME=${PMAN_COMPOSE_WORK_DIR_HASH}-${PMAN_COMPOSE_PROJECT}-codex
   # The alias= names below. devenv/scripts/run-devenv.sh appends them to
   # NO_PROXY while the forward proxy is in use: squid is not on these networks
   # and cannot resolve the names.
@@ -32,7 +32,7 @@ commands:
     args:
       - $HOME/.dotfiles/devenv_run.sh
       - >-
-        --name $${CMDMAN_CMD_NAME}
+        --name $${PMAN_CMD_NAME}
         --replace
         --network ${CLAUDE_NETWORK}:alias=claude-server
       - -lc
@@ -57,7 +57,7 @@ commands:
             - -c
             - |
               set -eu
-              net=$$CMDMAN_COMPOSE_RESOURCE_VALUE
+              net=$$PMAN_COMPOSE_RESOURCE_VALUE
               if [ -n "$$net" ] && podman network exists "$$net"; then
                 podman network rm "$$net" >/dev/null
               fi
@@ -66,8 +66,8 @@ commands:
       stop:
         - sh
         - -c
-        - podman stop --ignore --time 90 "$$CMDMAN_CMD_NAME" >/dev/null
-      # Must stay longer than podman's --time so podman, not cmdman, performs the SIGKILL.
+        - podman stop --ignore --time 90 "$$PMAN_CMD_NAME" >/dev/null
+      # Must stay longer than podman's --time so podman, not pman, performs the SIGKILL.
       stop_grace_period: 120s
     tty: true
     log_driver: none
@@ -75,7 +75,7 @@ commands:
     args:
       - $HOME/.dotfiles/devenv_run.sh
       - >-
-        --name $${CMDMAN_CMD_NAME} --replace
+        --name $${PMAN_CMD_NAME} --replace
         --network ${CLAUDE_NETWORK}
         --env CRABSWARM_CLAUDE_MCP_SERVER
         --env CRABSWARM_NUDGE
@@ -101,7 +101,7 @@ commands:
     args:
       - $HOME/.dotfiles/devenv_run.sh
       - &codex_run_opts >-
-        --name $${CMDMAN_CMD_NAME}
+        --name $${PMAN_CMD_NAME}
         --replace
         --network ${CODEX_NETWORK}
         --mount type=volume,src=${CODEX_VOLUME},dst=/tmp/codex-daemon-0
@@ -136,7 +136,7 @@ commands:
             - -c
             - |
               set -eu
-              vol=$$CMDMAN_COMPOSE_RESOURCE_VALUE
+              vol=$$PMAN_COMPOSE_RESOURCE_VALUE
               if [ -n "$$vol" ] && podman volume exists "$$vol"; then
                 podman volume rm "$$vol" >/dev/null
               fi

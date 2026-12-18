@@ -12,7 +12,7 @@ SSL_CERT_FILE=${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}
 passthrough_env=(
   TERM
   TERM_PROGRAM
-  CMDMAN_CMD_ID
+  PMAN_CMD_ID
 )
 
 opt --env "IN_CONTAINER=1"

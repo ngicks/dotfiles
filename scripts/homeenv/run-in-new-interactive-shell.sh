@@ -7,15 +7,15 @@ if [ "$#" -lt 2 ]; then
   exit 1
 fi
 
-_cid=$(cmdman run --rm -t -C "$1" -- zsh)
+_cid=$(pman run --rm -t --workdir "$1" -- zsh)
 # let hook refresh
-cmdman send-keys "$_cid" "C-c"
-cmdman send-keys "$_cid" "C-c"
-cmdman send-keys "$_cid" "${*:2} && exit 0 || exit \$?"
-cmdman send-keys "$_cid" "Enter"
+pman send-keys "$_cid" "C-c"
+pman send-keys "$_cid" "C-c"
+pman send-keys "$_cid" "${*:2} && exit 0 || exit \$?"
+pman send-keys "$_cid" "Enter"
 if [[ -t 0 ]]; then
-  cmdman attach "$_cid"
+  pman attach "$_cid"
 else
-  cmdman wait "$_cid"
+  pman wait "$_cid"
 fi
 
