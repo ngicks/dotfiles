@@ -13,7 +13,7 @@ state=$(pman inspect "${name}" --format '{{.State}}' 2>/dev/null) || state=""
 case "${state}" in
   "") ;;
   starting | running)
-    echo "${name} is already running. Attach with \`pman attach ${name}\` or read \`pman logs ${name}\`."
+    echo "${name} is already running. Follow it with \`pman logs -f ${name}\`."
     exit 0
     ;;
   *)
