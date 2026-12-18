@@ -37,10 +37,18 @@ let
     # if any generated _<tool> failed to register, rebuild the dump once. Steady
     # state stays on the fast path; a stale/poisoned dump (or a newly generated
     # completion) self-heals on the next shell.
+    # Compare the handler, not mere presence: zsh ships completions for names
+    # our tools reuse (_perl_modules claims `pman`), and a stale dump that
+    # binds the name to the stock function would otherwise pass the check.
     compinit -C -d "$_zcompdump"
     local _cf
     for _cf in "$_comp_dir"/_*(N:t); do
-      if (( ! $+_comps[''${_cf#_}] )); then
+      if [[ "''${_comps[''${_cf#_}]-}" != "$_cf" ]]; then
+        # compinit keeps bindings already present in $_comps and writes them
+        # back to the dump, so drop the ones the stale dump loaded first.
+        for _cf in "$_comp_dir"/_*(N:t); do
+          unset "_comps[''${_cf#_}]"
+        done
         compinit -d "$_zcompdump"
         break
       fi
