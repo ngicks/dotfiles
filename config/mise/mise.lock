@@ -380,13 +380,13 @@ specifiers = ["latest"]
 
 [[tools."npm:@marp-team/marp-cli"]]
 version = "4.5.1"
-aube = { path = ".mise/locks/npm-marp-team-marp-cli/4.5.1", digest = "sha256:453987832a7c61d1c967f85bb4c5f921bd0285a6e601d201befa89ee9995cc2b" }
+aube = { path = ".mise/locks/npm-marp-team-marp-cli/4.5.1", digest = "sha256:941a2841ff9624ed8bb021b323f5fa657ac102392316cddf8cff49e611c47827" }
 backend = "npm:@marp-team/marp-cli"
 specifiers = ["latest"]
 
 [[tools."npm:@mermaid-lint/cli"]]
 version = "0.78.1"
-aube = { path = ".mise/locks/npm-mermaid-lint-cli/0.78.1", digest = "sha256:a3d23d04935998c5423f0bbbe6fd975902bb6240c6fefbd8b25b9d02ac81863d" }
+aube = { path = ".mise/locks/npm-mermaid-lint-cli/0.78.1", digest = "sha256:8ae8c9658f5bde1cdce58c4302f6af09ae2096fcb5b96edfd9624ef055e93e8f" }
 backend = "npm:@mermaid-lint/cli"
 specifiers = ["latest"]
 
@@ -401,7 +401,7 @@ repository = "github.com/slidevjs/slidev"
 
 [[tools."npm:difit"]]
 version = "5.0.12"
-aube = { path = ".mise/locks/npm-difit/5.0.12", digest = "sha256:eae8edb0990c2bd4e626cbd4b212242e5b9ebf6eca21c01e5c5060c80b3de327" }
+aube = { path = ".mise/locks/npm-difit/5.0.12", digest = "sha256:4bc8d5aaa4ea55d6b308412ff2e761ad5dc776af3567f4f6387cb7b06f46121d" }
 backend = "npm:difit"
 specifiers = ["latest"]
 
@@ -415,7 +415,7 @@ specifiers = ["latest"]
 version = "0.42.0"
 backend = "pypi:apm-cli"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-apm-cli/0.42.0~741068e7", digest = "sha256:4401e03f386c5440357b158f0be1866429e09d4810728c0e8e5bbd0f0afc4328" }
+uv = { path = ".mise/locks/pypi-apm-cli/0.42.0~741068e7", digest = "sha256:e87c038f70bd223696e9a18d969e9b3329c8cf24ea4e195da83226fefbb02037" }
 
 [tools."pypi:apm-cli".options]
 python = "3.14"
@@ -424,7 +424,7 @@ python = "3.14"
 version = "2.8.0"
 backend = "pypi:huggingface_hub"
 specifiers = ["latest"]
-uv = { path = ".mise/locks/pypi-huggingface-hub/2.8.0~2b5d816f", digest = "sha256:55ef86caaefb38a6c39943ea269c9a9ab1071711a1668bcd05a7b9f0312d5737" }
+uv = { path = ".mise/locks/pypi-huggingface-hub/2.8.0~2b5d816f", digest = "sha256:9075cdebca05500053f3da6e0cf7ad7a65491892f88fcc19d4d6f86afd516f9b" }
 
 [tools."pypi:huggingface_hub".options]
 python = "3.14"
