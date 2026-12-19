@@ -302,9 +302,9 @@ backend = "go:github.com/ngicks/oci-image-copy/cmd/oci-image-copy"
 specifiers = ["0.0.1"]
 
 [[tools."go:github.com/ngicks/pman/pmancli/cmd/pman"]]
-version = "0.2.0"
+version = "0.2.1"
 backend = "go:github.com/ngicks/pman/pmancli/cmd/pman"
-specifiers = ["0.2.0"]
+specifiers = ["0.2.1"]
 
 [[tools."go:github.com/ngicks/pman/pmon/cmd/pmon"]]
 version = "0.2.0"
