@@ -3,7 +3,7 @@ revision = 5
 requires-python = "==3.14.*"
 
 [options]
-exclude-newer = "2026-12-18T12:28:03.039437245Z"
+exclude-newer = "2026-12-18T14:41:19.790386808Z"
 
 [[package]]
 name = "anyio"
